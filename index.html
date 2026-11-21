@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nem que a Vaca Tussa</title>
+<meta name="description" content="Jogo de festa: chute números, duvide dos amigos e não seja a vaca que tosse no fim.">
+<meta name="theme-color" content="#3b7633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vaca Tussa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Bungee&family=Rye&display=swap">
+<style>
+/* Layout: leilão no pasto. A pergunta é o "lote", o lance fica numa tabuleta de madeira
+   e o grito de desafio é a porta vermelha do celeiro. Uma coluna só, feita para o polegar. */
+:root {
+  --bg: #e3edd2;
+  --bg-2: #cfe0b8;
+  --surface: #fbfdf5;
+  --ink: #1c2a19;
+  --muted: #56664e;
+  --line: rgba(28, 42, 25, .16);
+  --grass: #3b7633;
+  --grass-ink: #ffffff;
+  --barn: #b4372a;
+  --barn-ink: #fff7ef;
+  --straw: #f2c14e;
+  --straw-ink: #3a2a0c;
+  --wood: #7d4d2b;
+  --wood-2: #5d3820;
+  --wood-ink: #fbe9c8;
+  --press: rgba(28, 42, 25, .28);
+
+  --f-display: 'Rye', Georgia, 'Times New Roman', serif;
+  --f-body: 'Baloo 2', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-num: 'Bungee', Impact, 'Arial Black', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a12; --bg-2: #15281b; --surface: #1a2c20; --ink: #ecf2e2; --muted: #a0b394;
+    --line: rgba(236, 242, 226, .16); --grass: #62b055; --grass-ink: #0a1a0c; --barn: #d04a3d;
+    --barn-ink: #fff7ef; --straw: #f5c95c; --straw-ink: #2a1e06; --wood: #6f4527; --wood-2: #4c2d18;
+    --wood-ink: #fbe9c8; --press: rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a12; --bg-2: #15281b; --surface: #1a2c20; --ink: #ecf2e2; --muted: #a0b394;
+  --line: rgba(236, 242, 226, .16); --grass: #62b055; --grass-ink: #0a1a0c; --barn: #d04a3d;
+  --barn-ink: #fff7ef; --straw: #f5c95c; --straw-ink: #2a1e06; --wood: #6f4527; --wood-2: #4c2d18;
+  --wood-ink: #fbe9c8; --press: rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+body::after {
+  content: "";
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 26vh;
+  background: radial-gradient(150% 100% at 50% 100%, var(--bg-2) 0 52%, transparent 53%);
+  z-index: -1;
+  pointer-events: none;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 24px;
+}
+.tela { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 14px;
+  padding: 12px 16px; min-height: 52px;
+  font-weight: 800; font-size: 1.08rem; line-height: 1.1;
+  cursor: pointer; text-align: center;
+  box-shadow: 0 4px 0 var(--press);
+  transition: transform .06s, box-shadow .06s;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--press); }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn-verde { background: var(--grass); color: var(--grass-ink); }
+.btn-celeiro { background: var(--barn); color: var(--barn-ink); }
+.btn-palha { background: var(--straw); color: var(--straw-ink); }
+.btn-neutro { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line) inset, 0 4px 0 var(--press); }
+.btn-texto {
+  background: none; border: 0; padding: 8px 4px; cursor: pointer;
+  font-weight: 600; color: var(--muted); font-size: .98rem;
+}
+.btn-icone {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 0; background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 2px var(--line) inset;
+  display: grid; place-items: center; cursor: pointer;
+}
+.btn-icone svg { width: 22px; height: 22px; }
+
+.eyebrow {
+  font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- vaca ---------- */
+.vaca { display: block; width: 100%; height: auto; overflow: visible; }
+.vaca .olhos { transform-box: fill-box; transform-origin: center; animation: piscar 5.5s infinite; }
+.vaca .nuvem { fill: var(--surface); stroke: var(--ink); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.vaca .cof { fill: var(--ink); font: 800 13px var(--f-body); opacity: 0; }
+.tossindo .vaca, .vaca.tossindo { animation: tosse .42s ease-in-out 3; transform-origin: 50% 85%; }
+.tossindo .vaca .nuvem, .vaca.tossindo .nuvem { animation: nuvem 1.4s ease-out forwards; }
+.tossindo .vaca .nuvem.n2 { animation-delay: .2s; }
+.tossindo .vaca .nuvem.n3 { animation-delay: .4s; }
+.tossindo .vaca .cof { animation: cof 1.4s ease-out forwards; }
+@keyframes piscar { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes tosse {
+  0% { transform: none; }
+  25% { transform: translateY(4px) rotate(-7deg) scale(1.04, .93); }
+  55% { transform: translateY(-3px) rotate(5deg); }
+  80% { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
+@keyframes nuvem {
+  0% { opacity: 0; transform: scale(.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(12px, -16px) scale(1.5); }
+}
+@keyframes cof { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- início ---------- */
+.inicio-topo { display: flex; justify-content: flex-end; }
+.marca { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: -6px; }
+.marca .vaca-hero { width: min(48vw, 200px); position: relative; z-index: 1; margin-bottom: -18px; animation: balanco 3.2s ease-in-out infinite; }
+@keyframes balanco { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+.placa {
+  position: relative;
+  width: 100%;
+  padding: 26px 18px 18px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(177deg, transparent 0 10px, rgba(0, 0, 0, .07) 10px 12px),
+    linear-gradient(var(--wood), var(--wood-2));
+  color: var(--wood-ink);
+  text-align: center;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+}
+.placa::before, .placa::after {
+  content: ""; position: absolute; top: 10px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--wood-ink); opacity: .55;
+}
+.placa::before { left: 12px; }
+.placa::after { right: 12px; }
+.placa h1 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  color: var(--straw);
+  line-height: .95;
+  text-wrap: balance;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+}
+.placa h1 .l1 { display: block; font-size: clamp(1.4rem, 7vw, 1.9rem); letter-spacing: .04em; }
+.placa h1 .l2 { display: block; font-size: clamp(2.6rem, 14vw, 3.7rem); }
+.placa p { margin: 10px 0 0; font-size: 1rem; opacity: .92; }
+
+.modos { display: grid; gap: 12px; }
+.modo {
+  display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 12px;
+  width: 100%; text-align: left;
+  padding: 12px 14px; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--line) inset, 0 4px 0 var(--press);
+}
+.modo:active { transform: translateY(3px); box-shadow: 0 0 0 2px var(--line) inset, 0 1px 0 var(--press); }
+.modo .ic { width: 58px; }
+.modo b { display: block; font-size: 1.18rem; line-height: 1.1; }
+.modo span { display: block; color: var(--muted); font-size: .95rem; line-height: 1.25; margin-top: 2px; }
+.modo .duas { display: flex; }
+.modo .duas svg { width: 36px; }
+.modo .duas svg + svg { margin-left: -14px; }
+.como-jogar { width: 100%; }
+.como-jogar svg { width: 22px; height: 22px; flex: 0 0 22px; }
+
+/* ---------- configuração ---------- */
+.cabeca { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.cabeca h2 { margin: 0; font-size: 1.35rem; line-height: 1.1; }
+.bloco { display: flex; flex-direction: column; gap: 8px; }
+.bloco > label, .bloco > .rotulo { font-weight: 800; font-size: 1rem; }
+.bloco small { color: var(--muted); font-size: .9rem; line-height: 1.25; }
+.lista-vacas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lista-vacas li { display: grid; grid-template-columns: 48px 1fr 40px; gap: 8px; align-items: center; }
+.troca-vaca { width: 48px; height: 48px; padding: 2px; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.campo {
+  width: 100%; min-width: 0; height: 48px; padding: 0 14px;
+  border-radius: 12px; border: 2px solid var(--line);
+  background: var(--surface); color: var(--ink);
+  font: 600 1.05rem var(--f-body);
+}
+.campo::placeholder { color: var(--muted); opacity: .75; }
+.campo:focus { outline: none; border-color: var(--grass); }
+.tirar { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+.tirar:disabled { opacity: .25; cursor: default; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button {
+  flex: 1 1 0; min-width: 52px; min-height: 46px; padding: 6px 10px;
+  border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset;
+  font-weight: 800; font-size: 1rem; line-height: 1.1;
+}
+.seg button small { display: block; font-weight: 600; font-size: .78rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.seg button[aria-pressed="true"] small { color: var(--bg); opacity: .8; }
+.config-acoes { display: grid; gap: 8px; margin-top: 4px; }
+
+/* ---------- rodada ---------- */
+.topo-rodada { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#tela-turno { gap: 10px; }
+.topo-rodada .btn-icone { width: 36px; height: 36px; }
+.topo-rodada .btn-icone svg { width: 19px; height: 19px; }
+.topo-rodada .btn-texto { padding: 4px; }
+.topo-rodada .lote-n { font-family: var(--f-num); font-size: .95rem; letter-spacing: .04em; color: var(--muted); }
+.placar {
+  list-style: none; margin: 0 -4px; padding: 4px 4px 2px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.placar::-webkit-scrollbar { display: none; }
+.placar li {
+  flex: 0 0 auto; width: 62px;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 4px 2px 5px; border-radius: 12px;
+  transition: background .2s;
+}
+.placar li.vez { background: var(--surface); box-shadow: 0 0 0 2px var(--grass) inset; }
+.placar .av { width: 32px; }
+.placar .nome { font-weight: 800; font-size: .8rem; line-height: 1.1; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pips { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; max-width: 60px; }
+.pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.pips i.on { background: var(--barn); }
+
+.pergunta { background: var(--surface); border-radius: 16px; padding: 10px 14px 12px; box-shadow: 0 0 0 2px var(--line) inset; }
+.pergunta .eyebrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.leiteira {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--straw); color: var(--straw-ink); letter-spacing: .04em;
+}
+.pergunta h2 { margin: 4px 0 0; font-size: 1.16rem; line-height: 1.22; font-weight: 800; text-wrap: balance; }
+
+.tabuleta {
+  position: relative;
+  border-radius: 12px;
+  padding: 8px 12px 10px;
+  background:
+    repeating-linear-gradient(177deg, transparent 0 10px, rgba(0, 0, 0, .07) 10px 12px),
+    linear-gradient(var(--wood), var(--wood-2));
+  color: var(--wood-ink);
+  text-align: center;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .22);
+}
+.tabuleta .rotulo { font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.tabuleta .lance {
+  font-family: var(--f-num); color: var(--straw);
+  font-size: clamp(1.9rem, 10vw, 2.6rem); line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, .3);
+  overflow-wrap: anywhere;
+}
+.tabuleta .lance.longo { font-size: clamp(1.5rem, 7.5vw, 2.1rem); }
+.tabuleta .lance.vazio { font-family: var(--f-body); font-weight: 800; font-size: 1.2rem; color: var(--wood-ink); text-shadow: none; padding: 4px 0; }
+.tabuleta .de { font-weight: 600; font-size: .95rem; opacity: .92; }
+.tabuleta.batida { animation: batida .45s ease-out; }
+@keyframes batida { 0% { transform: scale(1); } 30% { transform: scale(1.04) rotate(-1deg); } 100% { transform: none; } }
+.historico {
+  list-style: none; margin: 6px 0 0; padding: 0;
+  display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap; overflow: hidden;
+  font-size: .8rem; font-weight: 600;
+}
+.historico li { padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, .2); white-space: nowrap; }
+
+.pensando::after { content: "…"; display: inline-block; animation: pontos 1s steps(4) infinite; width: 1.2em; overflow: hidden; vertical-align: bottom; }
+@keyframes pontos { from { width: 0; } to { width: 1.2em; } }
+
+.controles { display: flex; flex-direction: column; gap: 8px; transition: opacity .2s; }
+.controles.bloqueado { opacity: .4; pointer-events: none; }
+.visor {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 60px; padding: 4px 8px 4px 10px; border-radius: 14px;
+  background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset;
+}
+.visor .av { width: 40px; flex: 0 0 40px; }
+.visor .vtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.visor .quem { font-weight: 800; font-size: .86rem; line-height: 1.1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visor .quem b { color: var(--ink); }
+.visor .num { font-family: var(--f-num); font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.visor .num.ph { font-family: var(--f-body); font-weight: 600; font-size: 1.04rem; line-height: 1.5; color: var(--muted); }
+.visor.erro { animation: erro .35s; box-shadow: 0 0 0 2px var(--barn) inset; }
+@keyframes erro { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.mais1 {
+  flex: 0 0 auto; border: 0; border-radius: 10px; padding: 8px 10px; cursor: pointer;
+  background: var(--bg-2); font-weight: 800; font-size: .9rem; line-height: 1;
+}
+.teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.teclado button {
+  height: 44px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset, 0 3px 0 var(--press);
+  font-family: var(--f-num); font-size: 1.25rem;
+}
+.teclado button:active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--line) inset, 0 1px 0 var(--press); }
+.teclado button.fn { font-family: var(--f-body); font-weight: 800; font-size: 1rem; }
+.acoes { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
+.acoes .btn { min-height: 56px; }
+.btn-grito { font-family: var(--f-display); font-weight: 400; font-size: 1.02rem; letter-spacing: .02em; line-height: 1.05; }
+
+/* ---------- revelação ---------- */
+.revela { align-items: stretch; text-align: center; padding-top: 6px; }
+.grito {
+  font-family: var(--f-display); color: var(--barn);
+  font-size: clamp(2rem, 10.5vw, 2.9rem); line-height: .98; margin: 0;
+  text-wrap: balance;
+  animation: grito .6s cubic-bezier(.2, 1.6, .4, 1);
+}
+@keyframes grito { 0% { transform: scale(.4) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.revela .quem { margin: 0; font-size: 1.08rem; }
+.revela .mini-q { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.3; text-wrap: balance; }
+.duelo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.duelo .caixa { border-radius: 14px; padding: 10px 8px 12px; min-width: 0; }
+.duelo .caixa.lc {
+  background: repeating-linear-gradient(177deg, transparent 0 10px, rgba(0, 0, 0, .07) 10px 12px), linear-gradient(var(--wood), var(--wood-2));
+  color: var(--wood-ink);
+}
+.duelo .caixa.rs { background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset; }
+.duelo .rotulo { display: block; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.duelo .num { display: block; font-family: var(--f-num); font-size: clamp(1.4rem, 7.4vw, 2.1rem); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.duelo .lc .num { color: var(--straw); }
+.veredito { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .35s; pointer-events: none; }
+.veredito.mostrar { opacity: 1; transform: none; pointer-events: auto; }
+.veredito .av { width: 128px; }
+.veredito h3 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
+.veredito h3 .mais2 { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; background: var(--straw); color: var(--straw-ink); font-size: .95rem; vertical-align: middle; }
+.veredito p { margin: 0; max-width: 34ch; line-height: 1.35; }
+.veredito .nota { color: var(--muted); font-size: .95rem; }
+.veredito .btn { width: 100%; margin-top: 6px; }
+
+/* ---------- fim ---------- */
+.fim { text-align: center; align-items: center; padding-top: 8px; }
+.fim .av { width: 150px; }
+.fim h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(1.9rem, 9vw, 2.5rem); line-height: 1; color: var(--barn); text-wrap: balance; }
+.fim p { margin: 0; max-width: 34ch; }
+.ranking { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.ranking li {
+  display: grid; grid-template-columns: 26px 40px 1fr auto; gap: 10px; align-items: center;
+  padding: 6px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset; text-align: left;
+}
+.ranking li.perdeu { box-shadow: 0 0 0 2px var(--barn) inset; }
+.ranking .pos { font-family: var(--f-num); color: var(--muted); }
+.ranking .av { width: 40px; }
+.ranking .nm { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking .ts { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fim-acoes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+
+/* ---------- instruções ---------- */
+.folha {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(0, 0, 0, .45);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+.folha-corpo {
+  width: 100%; max-width: 520px; height: 100%; max-height: 860px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--bg); border-radius: 20px 20px 0 0;
+  padding-top: 14px;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.folha-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.folha-topo h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 1.8rem; line-height: 1; color: var(--barn); }
+.folha-topo .btn-icone { font-size: 1.5rem; line-height: 1; }
+.abas { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-2); }
+.abas button {
+  flex: 1 1 0; min-height: 42px; border: 0; border-radius: 10px; cursor: pointer;
+  background: none; color: var(--muted); font-weight: 800; font-size: 1rem;
+}
+.abas button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 0 var(--press); }
+.painel { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px 2px 6px; overscroll-behavior: contain; }
+.painel[hidden] { display: none; }
+.painel p { margin: 0; line-height: 1.4; }
+.painel .lead { font-size: 1.06rem; font-weight: 600; }
+.passos { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.passos li { line-height: 1.4; padding-left: 2px; }
+.passos li::marker { font-family: var(--f-num); color: var(--barn); }
+.exemplo { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border-radius: 14px; padding: 12px 14px; box-shadow: 0 0 0 2px var(--line) inset; }
+.exemplo .ex-q { font-weight: 800; }
+.ex-lances { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ex-lances li {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 3px 10px; border-radius: 8px;
+  background: linear-gradient(var(--wood), var(--wood-2)); color: var(--wood-ink);
+  font-weight: 700; font-size: .92rem;
+}
+.ex-lances li span { font-family: var(--f-num); color: var(--straw); font-size: 1rem; }
+.ex-lances .seta { background: none; color: var(--muted); padding: 0; }
+.exemplo .ex-alt { color: var(--muted); font-size: .95rem; border-top: 2px dashed var(--line); padding-top: 8px; }
+.guia { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.guia li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.guia li > div { min-width: 0; }
+.guia b { display: block; line-height: 1.2; }
+.guia .amostra { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.guia .amostra .av { width: 40px; }
+.guia .amostra.duas .av { width: 34px; }
+.guia .amostra.duas .av + .av { margin-left: -12px; }
+.mini {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 5px 9px; border-radius: 10px;
+  font-weight: 800; font-size: .86rem; line-height: 1.05; text-align: center;
+  box-shadow: 0 2px 0 var(--press);
+}
+.mini.verde { background: var(--grass); color: var(--grass-ink); }
+.mini.celeiro { background: var(--barn); color: var(--barn-ink); font-family: var(--f-display); font-weight: 400; font-size: .8rem; }
+.mini.tecla { background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset, 0 2px 0 var(--press); font-family: var(--f-num); min-width: 40px; }
+.mini.mais { background: var(--bg-2); box-shadow: none; }
+.mini.palha { background: var(--straw); color: var(--straw-ink); box-shadow: none; border-radius: 999px; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; }
+.mini-placar { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 2px var(--grass) inset; }
+.mini-placar .av { width: 30px; }
+.dicas { list-style: none; margin: 0; padding: 0; display: grid; }
+.dicas li { padding: 12px 0; border-top: 2px solid var(--line); line-height: 1.4; }
+.dicas li:first-child { border-top: 0; padding-top: 0; }
+.dicas b { display: block; font-size: 1.05rem; }
+.folha-corpo > .btn { width: 100%; flex: 0 0 auto; }
+.topo-rodada .direita { display: flex; gap: 6px; }
+.topo-rodada .ajuda { font-weight: 800; font-size: 1.15rem; }
+
+#toast {
+  position: fixed; left: 50%; z-index: 30;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translate(-50%, 20px);
+  max-width: calc(100% - 32px);
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font-weight: 700; font-size: .98rem; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* telas mais baixas: a rodada inteira continua cabendo sem rolar */
+@media (max-height: 760px) {
+  #tela-turno { gap: 8px; }
+  .placar .av { width: 28px; }
+  .pergunta h2 { font-size: 1.08rem; }
+  .tabuleta .lance { font-size: clamp(1.8rem, 9vw, 2.3rem); }
+  .teclado button { height: 40px; }
+  .acoes .btn { min-height: 50px; }
+  .historico { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .vaca .nuvem, .vaca .cof { opacity: 0 !important; }
+}
+</style>
+
+<div id="app">
+  <section id="tela-inicio" class="tela" aria-label="Início">
+    <div class="inicio-topo">
+      <button class="btn-icone" data-acao="som" aria-label="Ligar ou desligar o som" data-som-icone></button>
+    </div>
+    <div class="marca">
+      <div class="vaca-hero" id="vaca-hero"></div>
+      <div class="placa">
+        <h1><span class="l1">Nem que a</span><span class="l2">Vaca Tussa</span></h1>
+        <p>Chute números, duvide dos outros e não seja a vaca que tosse no fim.</p>
+      </div>
+    </div>
+    <div class="modos">
+      <button class="modo" data-acao="modo-amigos">
+        <span class="ic duas" id="ic-amigos"></span>
+        <span><b>Jogar com amigos</b><span>De 2 a 10 pessoas, passando o celular de mão em mão.</span></span>
+      </button>
+      <button class="modo" data-acao="modo-solo">
+        <span class="ic" id="ic-solo"></span>
+        <span><b>Jogar contra as vacas</b><span>Você sozinho contra vacas que chutam e blefam.</span></span>
+      </button>
+    </div>
+    <button class="btn btn-neutro como-jogar" data-acao="regras">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg>
+      Como jogar: regras e dicas
+    </button>
+  </section>
+
+  <section id="tela-config" class="tela" aria-label="Preparar partida" hidden></section>
+  <section id="tela-turno" class="tela" aria-label="Rodada" hidden></section>
+  <section id="tela-revelacao" class="tela revela" aria-label="Resultado da rodada" hidden></section>
+  <section id="tela-fim" class="tela fim" aria-label="Fim de jogo" hidden></section>
+
+  <div id="regras" class="folha" hidden>
+    <div class="folha-corpo" role="dialog" aria-modal="true" aria-labelledby="regras-titulo">
+      <div class="folha-topo">
+        <h2 id="regras-titulo">Como jogar</h2>
+        <button class="btn-icone" data-acao="fechar-regras" aria-label="Fechar as instruções">×</button>
+      </div>
+      <div class="abas" role="tablist" aria-label="Instruções">
+        <button role="tab" id="aba-regras" aria-controls="painel-regras" aria-selected="true" data-acao="aba" data-v="regras">Regras</button>
+        <button role="tab" id="aba-app" aria-controls="painel-app" aria-selected="false" tabindex="-1" data-acao="aba" data-v="app">No celular</button>
+        <button role="tab" id="aba-dicas" aria-controls="painel-dicas" aria-selected="false" tabindex="-1" data-acao="aba" data-v="dicas">Dicas</button>
+      </div>
+
+      <div class="painel" role="tabpanel" id="painel-regras" aria-labelledby="aba-regras" tabindex="0">
+        <p class="lead">Ninguém precisa saber as respostas. O jogo é chutar, blefar e saber a hora de duvidar.</p>
+        <ol class="passos">
+          <li>Cada rodada traz uma pergunta. A resposta é sempre um número.</li>
+          <li>Na sua vez, você dá um <b>lance</b> maior que o último. Um lance quer dizer "a resposta é pelo menos isso". O primeiro lance pode ser qualquer número, até zero.</li>
+          <li>Se achar que o último lance passou da conta, grite <b>"Nem que a vaca tussa!"</b> em vez de dar lance.</li>
+          <li>A resposta aparece. Se ela for <b>igual ou maior</b> que o lance, o lance valia e quem gritou tosse. Se for <b>menor</b>, quem deu o lance tosse.</li>
+          <li>Quem tossiu começa a próxima rodada. Na <b>rodada leiteira</b>, quem perde tosse duas vezes.</li>
+          <li>A primeira vaca a chegar no limite de tosses perde o jogo. Todas as outras ganham.</li>
+        </ol>
+        <div class="exemplo">
+          <p class="eyebrow">Exemplo de rodada</p>
+          <p class="ex-q">Quantos ossos tem o corpo de um adulto?</p>
+          <ol class="ex-lances" aria-label="Lances da rodada">
+            <li>Ana <span>50</span></li><li class="seta" aria-hidden="true">→</li>
+            <li>Beto <span>120</span></li><li class="seta" aria-hidden="true">→</li>
+            <li>Caio <span>300</span></li>
+          </ol>
+          <p>Ana acha que 300 é demais e grita <b>"Nem que a vaca tussa!"</b></p>
+          <p>A resposta é <b>206</b>. Como 206 é menor que 300, o lance passou da conta e <b>Caio tosse</b>.</p>
+          <p class="ex-alt">Se Caio tivesse dado 200, o lance valeria, porque 206 é maior que 200. Aí quem tossiria seria a Ana, por ter duvidado.</p>
+        </div>
+      </div>
+
+      <div class="painel" role="tabpanel" id="painel-app" aria-labelledby="aba-app" tabindex="0" hidden>
+        <ul class="guia">
+          <li><span class="amostra duas" id="guia-amigos"></span>
+            <div><b>Jogar com amigos</b><p>Todo mundo usa o mesmo celular. Depois de cada lance, o app avisa de quem é a vez. É só passar o celular.</p></div></li>
+          <li><span class="amostra" id="guia-solo"></span>
+            <div><b>Jogar contra as vacas</b><p>Você joga sozinho contra as vacas do computador. Escolha quantas são e o quanto elas sabem.</p></div></li>
+          <li><span class="amostra"><span class="mini tecla">000</span><span class="mini tecla">⌫</span></span>
+            <div><b>Teclado</b><p>Digite o lance. O 000 acrescenta três zeros e o ⌫ apaga o último número.</p></div></li>
+          <li><span class="amostra"><span class="mini mais">+1 → 251</span></span>
+            <div><b>Botão +1</b><p>Preenche o menor lance possível, um a mais que o lance atual.</p></div></li>
+          <li><span class="amostra"><span class="mini verde">Dar lance</span></span>
+            <div><b>Dar lance</b><p>Confirma o número digitado. Ele precisa ser maior que o lance atual.</p></div></li>
+          <li><span class="amostra"><span class="mini celeiro">Nem que a vaca tussa!</span></span>
+            <div><b>Duvidar</b><p>Duvida do último lance e revela a resposta. Fica liberado depois do primeiro lance da rodada.</p></div></li>
+          <li><span class="amostra"><span class="mini-placar"><span class="av" id="guia-placar"></span><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></span>
+            <div><b>Placar</b><p>Fica no alto da tela. A vaca da vez tem borda verde, e as bolinhas vermelhas são as tosses de cada uma.</p></div></li>
+          <li><span class="amostra"><span class="mini palha">Leiteira</span></span>
+            <div><b>Rodada leiteira</b><p>Aparece de vez em quando, marcada em amarelo na pergunta. Quem perder essa rodada tosse duas vezes.</p></div></li>
+          <li><span class="amostra"><span class="mini mais">‹ Sair</span></span>
+            <div><b>Sair da partida</b><p>Toque duas vezes em Sair para voltar ao início. Assim ninguém encerra o jogo sem querer.</p></div></li>
+          <li id="guia-instalar" hidden><span class="amostra"><span class="mini mais">Instalar</span></span>
+            <div><b>Instalar no celular</b><p>No Android, abra o menu ⋮ do Chrome e toque em Instalar app. No iPhone, toque em Compartilhar no Safari e depois em Adicionar à Tela de Início.</p></div></li>
+        </ul>
+      </div>
+
+      <div class="painel" role="tabpanel" id="painel-dicas" aria-labelledby="aba-dicas" tabindex="0" hidden>
+        <ul class="dicas">
+          <li><b>Comece baixo.</b>Um primeiro lance pequeno quase nunca é desafiado, e você não corre risco.</li>
+          <li><b>Suba de 1 em 1.</b>Aumentar só um empurra a decisão difícil para a próxima vaca.</li>
+          <li><b>Sabe a resposta? Chegue perto dela.</b>Um lance certeiro parece exagerado, e quem duvidar vai tossir.</li>
+          <li><b>Não faz ideia?</b>Compare com algo que você conhece. Para um ano, pense em fatos famosos da mesma época.</li>
+          <li><b>Desconfie de quem sobe demais.</b>Um salto grande costuma ser chute ou blefe.</li>
+          <li><b>Contra as vacas.</b>As Bezerras erram bastante. As Vacas velhas quase sempre sabem a resposta, então duvide delas com cuidado.</li>
+        </ul>
+      </div>
+
+      <button class="btn btn-verde" data-acao="fechar-regras">Entendi, bora jogar</button>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= perguntas ================= */
+// a = resposta. n = curiosidade mostrada depois da revelação.
+const PERGUNTAS = [
+  { c: 'Vacas e bichos', q: 'Em quantos compartimentos se divide o estômago de uma vaca?', a: 4, n: 'Rúmen, retículo, omaso e abomaso.' },
+  { c: 'Vacas e bichos', q: 'Quantos dentes tem uma vaca adulta?', a: 32 },
+  { c: 'Vacas e bichos', q: 'Quantos dentes incisivos a vaca tem na arcada de cima?', a: 0, n: 'Nenhum. Em cima ela tem só uma almofada dura de gengiva.' },
+  { c: 'Vacas e bichos', q: 'Quantas tetas tem uma vaca?', a: 4 },
+  { c: 'Vacas e bichos', q: 'A gestação de uma vaca dura, em média, quantos dias?', a: 283, n: 'Quase o mesmo tempo que a gestação humana.' },
+  { c: 'Vacas e bichos', q: 'Em quantas partes se divide o casco de cada pata da vaca?', a: 2 },
+  { c: 'Vacas e bichos', q: 'Quantos corações tem um polvo?', a: 3 },
+  { c: 'Vacas e bichos', q: 'Quantos olhos tem a maioria das aranhas?', a: 8 },
+  { c: 'Vacas e bichos', q: 'Quantas patas tem um caranguejo, contando as pinças?', a: 10 },
+  { c: 'Vacas e bichos', q: 'Quantos meses dura a gestação de uma elefanta?', a: 22 },
+  { c: 'Vacas e bichos', q: 'Em que ano nasceu a ovelha Dolly, o primeiro mamífero clonado de uma célula adulta?', a: 1996 },
+  { c: 'Vacas e bichos', q: 'Quantas corcovas tem um dromedário?', a: 1 },
+  { c: 'Vacas e bichos', q: 'Quantas pernas tem um inseto?', a: 6 },
+  { c: 'Vacas e bichos', q: 'Quantos braços tem uma estrela-do-mar comum?', a: 5 },
+  { c: 'Vacas e bichos', q: 'Quantas vértebras tem o pescoço de uma girafa?', a: 7, n: 'O mesmo número que o nosso. Cada uma é que é enorme.' },
+  { c: 'Vacas e bichos', q: 'Quantos dentes tem um cachorro adulto?', a: 42 },
+  { c: 'Vacas e bichos', q: 'Quantos dedos tem cada pata da frente de um gato?', a: 5 },
+
+  { c: 'Corpo humano', q: 'Quantos ossos tem o corpo de um adulto?', a: 206 },
+  { c: 'Corpo humano', q: 'Quantos dentes tem a dentição completa de um adulto, com os sisos?', a: 32 },
+  { c: 'Corpo humano', q: 'Quantos dentes de leite tem uma criança?', a: 20 },
+  { c: 'Corpo humano', q: 'Quantos pares de cromossomos tem uma célula humana comum?', a: 23 },
+  { c: 'Corpo humano', q: 'Quantas costelas tem o corpo humano?', a: 24 },
+  { c: 'Corpo humano', q: 'Quantos ossos tem cada pé humano?', a: 26 },
+  { c: 'Corpo humano', q: 'Quantos ossos tem cada mão humana?', a: 27 },
+  { c: 'Corpo humano', q: 'Quantas vértebras tem a coluna humana, contando as do sacro e do cóccix?', a: 33 },
+  { c: 'Corpo humano', q: 'Quantas cavidades tem o coração humano?', a: 4, n: 'Dois átrios e dois ventrículos.' },
+  { c: 'Corpo humano', q: 'Quantos litros de sangue tem, em média, o corpo de um adulto?', a: 5 },
+
+  { c: 'Brasil', q: 'Quantos estados tem o Brasil, sem contar o Distrito Federal?', a: 26 },
+  { c: 'Brasil', q: 'Em que ano a esquadra de Cabral chegou ao Brasil?', a: 1500 },
+  { c: 'Brasil', q: 'Em que ano foi proclamada a Independência do Brasil?', a: 1822 },
+  { c: 'Brasil', q: 'Em que ano foi assinada a Lei Áurea?', a: 1888 },
+  { c: 'Brasil', q: 'Em que ano foi proclamada a República no Brasil?', a: 1889 },
+  { c: 'Brasil', q: 'Em que ano Brasília foi inaugurada?', a: 1960 },
+  { c: 'Brasil', q: 'Em que ano a família real portuguesa chegou ao Brasil?', a: 1808 },
+  { c: 'Brasil', q: 'Em que ano a capital do Brasil passou de Salvador para o Rio de Janeiro?', a: 1763 },
+  { c: 'Brasil', q: 'Quantas estrelas tem a bandeira do Brasil?', a: 27 },
+  { c: 'Brasil', q: 'Com quantos países o Brasil faz fronteira?', a: 10, n: 'Contando a França, por causa da Guiana Francesa.' },
+  { c: 'Brasil', q: 'Quantos metros de altura tem o morro do Pão de Açúcar?', a: 396 },
+  { c: 'Brasil', q: 'Quantos metros tem a estátua do Cristo Redentor, sem o pedestal?', a: 30, n: 'Com o pedestal, são 38 metros.' },
+  { c: 'Brasil', q: 'Em que ano o Cristo Redentor foi inaugurado?', a: 1931 },
+  { c: 'Brasil', q: 'Em que ano a cidade de São Paulo foi fundada?', a: 1554 },
+  { c: 'Brasil', q: 'Em que ano a cidade do Rio de Janeiro foi fundada?', a: 1565 },
+  { c: 'Brasil', q: 'Quantos senadores tem o Senado Federal?', a: 81, n: 'Três por estado e três pelo Distrito Federal.' },
+  { c: 'Brasil', q: 'Quantos ministros tem o Supremo Tribunal Federal?', a: 11 },
+  { c: 'Brasil', q: 'Em que ano começou a circular o Real?', a: 1994 },
+  { c: 'Brasil', q: 'Quantos metros de altitude tem o Pico da Neblina, o ponto mais alto do Brasil?', a: 2995 },
+  { c: 'Brasil', q: 'Em que ano foi feita a primeira transmissão de TV no Brasil?', a: 1950 },
+  { c: 'Brasil', q: 'Quantas regiões tem o Brasil, segundo o IBGE?', a: 5 },
+  { c: 'Brasil', q: 'Quantos fusos horários tem o Brasil, contando as ilhas?', a: 4 },
+  { c: 'Brasil', q: 'Quantos mililitros tem uma lata comum de refrigerante no Brasil?', a: 350 },
+
+  { c: 'Esporte', q: 'Em que ano o Brasil ganhou sua primeira Copa do Mundo?', a: 1958 },
+  { c: 'Esporte', q: 'Em que ano o Brasil conquistou o tricampeonato mundial?', a: 1970 },
+  { c: 'Esporte', q: 'Em que ano o Brasil ganhou o pentacampeonato?', a: 2002 },
+  { c: 'Esporte', q: 'Em que ano foi disputada a primeira Copa do Mundo?', a: 1930 },
+  { c: 'Esporte', q: 'Quantas Copas do Mundo Pelé ganhou como jogador?', a: 3 },
+  { c: 'Esporte', q: 'Em que ano Pelé nasceu?', a: 1940 },
+  { c: 'Esporte', q: 'Quantos títulos mundiais de Fórmula 1 Ayrton Senna conquistou?', a: 3 },
+  { c: 'Esporte', q: 'Em que ano Ayrton Senna ganhou seu primeiro título mundial?', a: 1988 },
+  { c: 'Esporte', q: 'Quantos metros tem uma maratona?', a: 42195 },
+  { c: 'Esporte', q: 'Em que ano aconteceram os primeiros Jogos Olímpicos da era moderna?', a: 1896 },
+  { c: 'Esporte', q: 'Quantos anéis tem o símbolo olímpico?', a: 5 },
+  { c: 'Esporte', q: 'Quantos jogadores de cada time ficam em quadra no vôlei?', a: 6 },
+  { c: 'Esporte', q: 'Quantos jogadores de cada time ficam em quadra no basquete?', a: 5 },
+  { c: 'Esporte', q: 'Quantos buracos tem um campo de golfe completo?', a: 18 },
+  { c: 'Esporte', q: 'Quantos metros de comprimento tem uma piscina olímpica?', a: 50 },
+  { c: 'Esporte', q: 'Quantos gols a Alemanha fez no Brasil na semifinal da Copa de 2014?', a: 7 },
+  { c: 'Esporte', q: 'Quantos minutos dura uma partida de futebol, sem os acréscimos?', a: 90 },
+  { c: 'Esporte', q: 'Em que ano o Rio de Janeiro sediou os Jogos Olímpicos?', a: 2016 },
+
+  { c: 'Mundo e história', q: 'Quantos metros de altura tem o Monte Everest?', a: 8849, n: 'Medida oficial de 2020, feita por China e Nepal.' },
+  { c: 'Mundo e história', q: 'Quantos países são membros da ONU?', a: 193 },
+  { c: 'Mundo e história', q: 'Quantos estados têm os Estados Unidos?', a: 50 },
+  { c: 'Mundo e história', q: 'Quantas listras tem a bandeira dos Estados Unidos?', a: 13 },
+  { c: 'Mundo e história', q: 'Em que ano o ser humano pisou na Lua pela primeira vez?', a: 1969 },
+  { c: 'Mundo e história', q: 'Em que ano caiu o Muro de Berlim?', a: 1989 },
+  { c: 'Mundo e história', q: 'Em que ano começou a Primeira Guerra Mundial?', a: 1914 },
+  { c: 'Mundo e história', q: 'Em que ano terminou a Segunda Guerra Mundial?', a: 1945 },
+  { c: 'Mundo e história', q: 'Em que ano o Titanic afundou?', a: 1912 },
+  { c: 'Mundo e história', q: 'Em que ano a Torre Eiffel foi inaugurada?', a: 1889 },
+  { c: 'Mundo e história', q: 'Em que ano começou a Revolução Francesa?', a: 1789 },
+  { c: 'Mundo e história', q: 'Em que ano Cristóvão Colombo chegou à América?', a: 1492 },
+  { c: 'Mundo e história', q: 'Quantos anos durou a Guerra dos Cem Anos?', a: 116, n: 'Foi de 1337 a 1453.' },
+  { c: 'Mundo e história', q: 'Quantos fusos horários tem a Rússia?', a: 11 },
+  { c: 'Mundo e história', q: 'Quantos idiomas oficiais tem a Suíça?', a: 4, n: 'Alemão, francês, italiano e romanche.' },
+  { c: 'Mundo e história', q: 'Quantos quilômetros tem a volta da Terra pela linha do Equador?', a: 40075 },
+  { c: 'Mundo e história', q: 'Qual é a distância média entre a Terra e a Lua, em quilômetros?', a: 384400 },
+
+  { c: 'Ciência', q: 'Quantos planetas tem o Sistema Solar?', a: 8 },
+  { c: 'Ciência', q: 'Quantas luas tem Marte?', a: 2, n: 'Fobos e Deimos.' },
+  { c: 'Ciência', q: 'Quantos elementos tem a tabela periódica?', a: 118 },
+  { c: 'Ciência', q: 'Qual é o número atômico do ouro?', a: 79 },
+  { c: 'Ciência', q: 'Qual é o número atômico do carbono?', a: 6 },
+  { c: 'Ciência', q: 'A quantos graus Celsius a água ferve ao nível do mar?', a: 100 },
+  { c: 'Ciência', q: 'A quantos graus Fahrenheit a água congela?', a: 32 },
+  { c: 'Ciência', q: 'Qual é a velocidade da luz, em quilômetros por segundo, sem as casas decimais?', a: 299792 },
+  { c: 'Ciência', q: 'Quantos minutos, arredondando, a luz do Sol leva para chegar à Terra?', a: 8 },
+
+  { c: 'Cultura', q: 'Quantas teclas tem um piano comum?', a: 88 },
+  { c: 'Cultura', q: 'Quantas cordas tem um violão comum?', a: 6 },
+  { c: 'Cultura', q: 'Quantas cordas tem um violino?', a: 4 },
+  { c: 'Cultura', q: 'Quantas sinfonias Beethoven completou?', a: 9 },
+  { c: 'Cultura', q: 'Em que ano nasceu Mozart?', a: 1756 },
+  { c: 'Cultura', q: 'Quantas notas tem a escala dó, ré, mi, fá, sol, lá, si?', a: 7 },
+  { c: 'Cultura', q: 'Quantos livros tem a saga principal de Harry Potter?', a: 7 },
+  { c: 'Cultura', q: 'Em quantos dias Phileas Fogg dá a volta ao mundo no livro de Júlio Verne?', a: 80 },
+  { c: 'Cultura', q: 'Quantas léguas submarinas aparecem no título do livro de Júlio Verne?', a: 20000 },
+  { c: 'Cultura', q: 'Quantos anos de solidão aparecem no título do livro de García Márquez?', a: 100 },
+  { c: 'Cultura', q: 'Quantos anões vivem com a Branca de Neve?', a: 7 },
+  { c: 'Cultura', q: 'Quantas temporadas tem a série Friends?', a: 10 },
+  { c: 'Cultura', q: 'Em que ano o primeiro filme de Star Wars estreou nos cinemas?', a: 1977 },
+  { c: 'Cultura', q: 'Em que ano foi lançado o filme Toy Story?', a: 1995 },
+  { c: 'Cultura', q: 'Quantos Pokémon havia na primeira geração?', a: 151 },
+  { c: 'Cultura', q: 'Quantos fantasmas perseguem o Pac-Man?', a: 4 },
+  { c: 'Cultura', q: 'Em que ano foi lançado o primeiro iPhone?', a: 2007 },
+  { c: 'Cultura', q: 'Em que ano o Google foi fundado?', a: 1998 },
+  { c: 'Cultura', q: 'Em que ano o YouTube foi criado?', a: 2005 },
+  { c: 'Cultura', q: 'Em que ano o WhatsApp foi lançado?', a: 2009 },
+  { c: 'Cultura', q: 'Em que ano o Facebook foi criado?', a: 2004 },
+
+  { c: 'Jogos e números', q: 'Quantas cartas tem um baralho comum, sem os coringas?', a: 52 },
+  { c: 'Jogos e números', q: 'Quantas casas tem um tabuleiro de xadrez?', a: 64 },
+  { c: 'Jogos e números', q: 'Com quantas peças cada jogador começa uma partida de xadrez?', a: 16 },
+  { c: 'Jogos e números', q: 'Quantas peças tem um dominó comum?', a: 28 },
+  { c: 'Jogos e números', q: 'Quantos quadradinhos coloridos aparecem por fora de um cubo mágico 3x3?', a: 54 },
+  { c: 'Jogos e números', q: 'Somando os pontos de todas as faces de um dado comum, quanto dá?', a: 21 },
+  { c: 'Jogos e números', q: 'Quantos segundos tem um dia?', a: 86400 },
+  { c: 'Jogos e números', q: 'Quantos minutos tem um dia?', a: 1440 },
+  { c: 'Jogos e números', q: 'Quantas horas tem uma semana?', a: 168 },
+  { c: 'Jogos e números', q: 'Quantos dias tem um ano bissexto?', a: 366 },
+  { c: 'Jogos e números', q: 'Quanto é 2 elevado a 10?', a: 1024 },
+  { c: 'Jogos e números', q: 'Quantos números primos existem entre 1 e 100?', a: 25 },
+  { c: 'Jogos e números', q: 'Quanto é 17 vezes 23?', a: 391 },
+  { c: 'Jogos e números', q: 'Quantas arestas tem um cubo?', a: 12 },
+  { c: 'Jogos e números', q: 'Quantos zeros tem o número um bilhão?', a: 9 },
+  { c: 'Jogos e números', q: 'Quantos graus dá a soma dos ângulos internos de um hexágono?', a: 720 },
+  { c: 'Jogos e números', q: 'Quanto é 25% de 840?', a: 210 },
+];
+
+/* ================= vacas ================= */
+const PELAGENS = [
+  { base: '#fbfbf6', mancha: '#26221f', orelha: '#26221f' },  // malhada preta
+  { base: '#d99a5b', mancha: '#fbf2e4', orelha: '#b8783d' },  // caramelo
+  { base: '#2f2a27', mancha: '#f5f1ea', orelha: '#2f2a27' },  // pretinha
+  { base: '#fbfbf6', mancha: '#9a3f22', orelha: '#9a3f22' },  // malhada vermelha
+  { base: '#b98652', mancha: null,      orelha: '#8e5f33' },  // jersey
+  { base: '#e7e4da', mancha: null,      orelha: '#c9c5b8' },  // nelore
+  { base: '#8f8a86', mancha: '#f3f0ea', orelha: '#6f6a66' },  // cinza
+];
+const COLEIRAS = ['#e4572e', '#2e86ab', '#e9b949', '#6a994e', '#9b5de5', '#f15bb5', '#00a6a6', '#ff8c1a', '#577590', '#c1121f'];
+const NOMES_VACAS = ['Mimosa', 'Estrela', 'Malhada', 'Pipoca', 'Jurema', 'Fumaça', 'Princesa', 'Tereza', 'Bonina', 'Faísca'];
+const CONTORNO = '#2a211a';
+let vacaSeq = 0;
+
+function rng(seed) {
+  let s = (seed * 2654435761) >>> 0 || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+
+function vacaSVG(pelagem, coleira, semente) {
+  const p = PELAGENS[((pelagem % PELAGENS.length) + PELAGENS.length) % PELAGENS.length];
+  const cor = COLEIRAS[((coleira % COLEIRAS.length) + COLEIRAS.length) % COLEIRAS.length];
+  const id = 'vc' + (++vacaSeq);
+  const r = rng(semente * 31 + pelagem * 7 + 3);
+  const cabeca = 'M60 22 C 83 22 92 38 92 58 C 92 72 88 82 82 90 L 38 90 C 32 82 28 72 28 58 C 28 38 37 22 60 22 Z';
+  let manchas = '';
+  if (p.mancha) {
+    const n = 3 + Math.floor(r() * 3);
+    for (let i = 0; i < n; i++) {
+      const cx = 26 + r() * 68, cy = 22 + r() * 52, rx = 7 + r() * 11, ry = 6 + r() * 9, rot = Math.floor(r() * 180);
+      manchas += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${rot} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="${p.mancha}"/>`;
+    }
+  }
+  return `<svg class="vaca" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+<defs><clipPath id="${id}"><path d="${cabeca}"/></clipPath></defs>
+<path d="M38 96 Q60 112 82 96" fill="none" stroke="${cor}" stroke-width="7" stroke-linecap="round"/>
+<path d="M53 104 h14 l4 12 q-11 4 -22 0 z" fill="#e9b949" stroke="${CONTORNO}" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="60" cy="118" r="3" fill="${CONTORNO}"/>
+<path d="M40 31 C 30 28 25 19 27 9 C 33 16 40 20 48 24 Z" fill="#efe3c2" stroke="${CONTORNO}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M80 31 C 90 28 95 19 93 9 C 87 16 80 20 72 24 Z" fill="#efe3c2" stroke="${CONTORNO}" stroke-width="2.5" stroke-linejoin="round"/>
+<ellipse cx="18" cy="46" rx="15" ry="8" transform="rotate(-18 18 46)" fill="${p.orelha}" stroke="${CONTORNO}" stroke-width="2.5"/>
+<ellipse cx="19" cy="46" rx="8" ry="3.6" transform="rotate(-18 19 46)" fill="#f0a9a0"/>
+<ellipse cx="102" cy="46" rx="15" ry="8" transform="rotate(18 102 46)" fill="${p.orelha}" stroke="${CONTORNO}" stroke-width="2.5"/>
+<ellipse cx="101" cy="46" rx="8" ry="3.6" transform="rotate(18 101 46)" fill="#f0a9a0"/>
+<path d="${cabeca}" fill="${p.base}"/>
+<g clip-path="url(#${id})">${manchas}</g>
+<path d="${cabeca}" fill="none" stroke="${CONTORNO}" stroke-width="3"/>
+<path d="M50 25 q4 -9 10 -3 q6 -7 10 3" fill="${p.base}" stroke="${CONTORNO}" stroke-width="2.5" stroke-linejoin="round"/>
+<g class="olhos">
+<ellipse cx="46" cy="55" rx="5.2" ry="6.4" fill="#1b1512"/><circle cx="47.8" cy="52.6" r="1.9" fill="#fff"/>
+<ellipse cx="74" cy="55" rx="5.2" ry="6.4" fill="#1b1512"/><circle cx="75.8" cy="52.6" r="1.9" fill="#fff"/>
+</g>
+<ellipse cx="60" cy="84" rx="27" ry="17" fill="#f2b8ae" stroke="${CONTORNO}" stroke-width="3"/>
+<ellipse cx="50" cy="82" rx="3.6" ry="5.2" fill="#6b3530"/>
+<ellipse cx="70" cy="82" rx="3.6" ry="5.2" fill="#6b3530"/>
+<path d="M52 93 q8 5 16 0" fill="none" stroke="#6b3530" stroke-width="2.5" stroke-linecap="round"/>
+<circle class="nuvem n1" cx="93" cy="97" r="5"/>
+<circle class="nuvem n2" cx="102" cy="91" r="6.5"/>
+<circle class="nuvem n3" cx="111" cy="83" r="8"/>
+<text class="cof" x="95" y="71">cof!</text>
+</svg>`;
+}
+
+/* ================= estado ================= */
+const DIFS = {
+  facil:   { qtd: 0.9,  ano: 70, nome: 'Bezerras', dica: 'fácil' },
+  medio:   { qtd: 0.55, ano: 30, nome: 'Vacas', dica: 'médio' },
+  dificil: { qtd: 0.28, ano: 12, nome: 'Vacas velhas', dica: 'difícil' },
+};
+const DEFAULT_PREFS = { som: true, limite: 5, dificuldade: 'medio', nBots: 3, seuNome: '', amigos: [{ nome: '', pelagem: 0 }, { nome: '', pelagem: 1 }, { nome: '', pelagem: 2 }] };
+
+let S = novoEstado();
+function novoEstado(prefs) {
+  const p = Object.assign({}, DEFAULT_PREFS, prefs || {});
+  return {
+    tela: 'inicio', modo: 'amigos',
+    prefs: p,
+    jogadores: [], limite: p.limite, dificuldade: p.dificuldade,
+    baralho: [], pos: 0, nRodada: 0,
+    rodada: null, revelacao: null, digitado: '',
+  };
+}
+function carregarPrefs() {
+  try {
+    const raw = localStorage.getItem('nem-que-a-vaca-tussa');
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return null;
+    if (!Array.isArray(p.amigos) || p.amigos.length < 2) delete p.amigos;
+    return p;
+  } catch (e) { return null; }
+}
+function salvarPrefs() {
+  try { localStorage.setItem('nem-que-a-vaca-tussa', JSON.stringify(S.prefs)); } catch (e) { /* sem armazenamento */ }
+}
+
+/* ================= utilidades ================= */
+const $ = (s) => document.querySelector(s);
+const NF = new Intl.NumberFormat('pt-BR');
+const fmt = (n) => NF.format(n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const reduzMov = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function embaralhar(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function gauss() { let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+const ehAno = (q) => /^Em que ano/.test(q.q);
+const ehVoce = (j) => j && j.nome.trim().toLowerCase() === 'você';
+
+let toastT = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* sem vibração */ } }
+
+let wake = null;
+async function manterTelaLigada() {
+  try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.tela !== 'inicio') manterTelaLigada(); });
+
+/* ================= som ================= */
+const Som = {
+  ctx: null, mestre: null,
+  pronto() {
+    if (!S.prefs.som) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.mestre = this.ctx.createGain();
+        this.mestre.gain.value = 0.8;
+        this.mestre.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    } catch (e) { return null; }
+  },
+  env(g, t, pico, ataque, fim) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(pico, t + ataque);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + fim);
+  },
+  mu(alt = 1, dur = 1.05) {
+    const c = this.pronto(); if (!c) return;
+    const t = c.currentTime + 0.02;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 7;
+    f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(1150, t + dur * 0.3); f.frequency.linearRampToValueAtTime(480, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.12);
+    g.gain.setValueAtTime(0.22, t + dur * 0.65); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const lfo = c.createOscillator(); lfo.frequency.value = 5.5;
+    const lg = c.createGain(); lg.gain.value = 3.5 * alt;
+    lfo.connect(lg);
+    [['sawtooth', 1, 1], ['square', 1.007, 0.35]].forEach(([tipo, det, vol]) => {
+      const o = c.createOscillator(); o.type = tipo;
+      o.frequency.setValueAtTime(140 * alt * det, t);
+      o.frequency.linearRampToValueAtTime(168 * alt * det, t + dur * 0.25);
+      o.frequency.linearRampToValueAtTime(112 * alt * det, t + dur);
+      lg.connect(o.frequency);
+      const og = c.createGain(); og.gain.value = vol;
+      o.connect(og).connect(f);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+    lfo.start(t); lfo.stop(t + dur + 0.05);
+    f.connect(g).connect(this.mestre);
+  },
+  tosse(vezes = 2) {
+    const c = this.pronto(); if (!c) return;
+    const len = Math.floor(c.sampleRate * 0.3);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let k = 0; k < vezes; k++) {
+      const t = c.currentTime + 0.02 + k * 0.3;
+      const src = c.createBufferSource(); src.buffer = buf;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(420, t + 0.2); bp.Q.value = 0.9;
+      const g = c.createGain(); this.env(g, t, 0.75, 0.012, 0.24);
+      src.connect(bp).connect(g).connect(this.mestre);
+      src.start(t); src.stop(t + 0.3);
+      const o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.18);
+      const og = c.createGain(); this.env(og, t, 0.25, 0.01, 0.2);
+      o.connect(og).connect(this.mestre); o.start(t); o.stop(t + 0.25);
+    }
+  },
+  martelo() {
+    const c = this.pronto(); if (!c) return;
+    const t = c.currentTime + 0.01;
+    const o = c.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.09);
+    const g = c.createGain(); this.env(g, t, 0.35, 0.004, 0.14);
+    o.connect(g).connect(this.mestre); o.start(t); o.stop(t + 0.16);
+  },
+  tecla() {
+    const c = this.pronto(); if (!c) return;
+    const t = c.currentTime + 0.005;
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 880;
+    const g = c.createGain(); this.env(g, t, 0.06, 0.003, 0.05);
+    o.connect(g).connect(this.mestre); o.start(t); o.stop(t + 0.06);
+  },
+  festa() {
+    const c = this.pronto(); if (!c) return;
+    [523, 659, 784, 1047].forEach((fr, i) => {
+      const t = c.currentTime + 0.02 + i * 0.11;
+      const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = fr;
+      const g = c.createGain(); this.env(g, t, 0.2, 0.01, 0.3);
+      o.connect(g).connect(this.mestre); o.start(t); o.stop(t + 0.32);
+    });
+  },
+};
+
+const ICONE_SOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICONE_MUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function pintarIconesSom() {
+  document.querySelectorAll('[data-som-icone]').forEach((b) => {
+    b.innerHTML = S.prefs.som ? ICONE_SOM : ICONE_MUDO;
+    b.setAttribute('aria-pressed', S.prefs.som ? 'true' : 'false');
+    b.setAttribute('aria-label', S.prefs.som ? 'Desligar o som' : 'Ligar o som');
+  });
+}
+
+/* ================= jogo ================= */
+const R = () => S.rodada;
+const Q = () => PERGUNTAS[S.rodada.qi];
+const ultimo = () => { const l = S.rodada.lances; return l.length ? l[l.length - 1] : null; };
+const minimo = () => { const u = ultimo(); return u ? u.v + 1 : 0; };
+
+function montarJogadores() {
+  const p = S.prefs;
+  if (S.modo === 'amigos') {
+    S.jogadores = p.amigos.map((a, i) => ({
+      nome: (a.nome || '').trim() || NOMES_VACAS[i % NOMES_VACAS.length],
+      pelagem: a.pelagem, coleira: i, semente: i + 1, bot: false, tosses: 0,
+    }));
+  } else {
+    const nomes = embaralhar(NOMES_VACAS).slice(0, p.nBots);
+    S.jogadores = [{ nome: (p.seuNome || '').trim() || 'Você', pelagem: 0, coleira: 0, semente: 1, bot: false, tosses: 0 }]
+      .concat(nomes.map((nm, i) => ({ nome: nm, pelagem: (i + 1) % PELAGENS.length, coleira: i + 1, semente: i + 2, bot: true, tosses: 0 })));
+  }
+}
+
+function novoJogo() {
+  S.limite = S.prefs.limite;
+  S.dificuldade = S.prefs.dificuldade;
+  S.jogadores.forEach((j) => { j.tosses = 0; });
+  S.baralho = embaralhar(PERGUNTAS.map((_, i) => i));
+  S.pos = 0;
+  S.nRodada = 0;
+  manterTelaLigada();
+  iniciarRodada(S.modo === 'solo' ? 0 : Math.floor(Math.random() * S.jogadores.length));
+}
+
+function estimativa(q, dif) {
+  const d = DIFS[dif] || DIFS.medio;
+  if (ehAno(q)) return q.a + gauss() * d.ano;
+  if (q.a <= 0) return Math.abs(gauss()) * 1.5;
+  return q.a * Math.exp(d.qtd * gauss());
+}
+
+function iniciarRodada(quem) {
+  if (S.pos >= S.baralho.length) { S.baralho = embaralhar(PERGUNTAS.map((_, i) => i)); S.pos = 0; }
+  const qi = S.baralho[S.pos++];
+  S.nRodada++;
+  const q = PERGUNTAS[qi];
+  S.rodada = {
+    qi, lances: [], vez: quem,
+    dobro: S.nRodada > 1 && Math.random() < 1 / 6,
+    est: S.jogadores.map((j) => (j.bot ? estimativa(q, S.dificuldade) : null)),
+  };
+  S.revelacao = null;
+  S.digitado = '';
+  S.tela = 'turno';
+  render();
+  if (S.rodada.dobro) setTimeout(() => toast('Rodada leiteira: quem perder tosse 2 vezes'), 300);
+  agendarVaca();
+}
+
+function proximoJogador(i) { return (i + 1) % S.jogadores.length; }
+
+function darLance(v) {
+  const r = R();
+  if (!r || S.tela !== 'turno') return false;
+  if (!Number.isFinite(v) || v < minimo()) return false;
+  r.lances.push({ p: r.vez, v });
+  r.vez = proximoJogador(r.vez);
+  S.digitado = '';
+  Som.martelo();
+  render({ batida: true });
+  const prox = S.jogadores[r.vez];
+  if (S.modo === 'amigos') toast('Passe o celular para ' + prox.nome);
+  agendarVaca();
+  return true;
+}
+
+function duvidar() {
+  const r = R();
+  const u = ultimo();
+  if (!r || !u || S.tela !== 'turno') return;
+  clearTimeout(vacaT);
+  const q = Q();
+  const valeu = q.a >= u.v;
+  const perdedor = valeu ? r.vez : u.p;
+  const pts = r.dobro ? 2 : 1;
+  S.jogadores[perdedor].tosses += pts;
+  S.revelacao = {
+    desafiante: r.vez, chutador: u.p, lance: u.v, resposta: q.a,
+    valeu, perdedor, pts, fim: S.jogadores[perdedor].tosses >= S.limite, animado: false,
+  };
+  S.tela = 'revelacao';
+  Som.mu(1.3, 0.8);
+  vibrar(60);
+  render();
+}
+
+/* ---- vacas do computador ---- */
+let vacaT = null;
+function agendarVaca() {
+  clearTimeout(vacaT);
+  if (S.tela !== 'turno') return;
+  const r = R();
+  const j = S.jogadores[r.vez];
+  if (!j || !j.bot) return;
+  const espera = 1000 + Math.random() * 900;
+  vacaT = setTimeout(() => {
+    if (S.tela !== 'turno' || R() !== r) return;
+    if (regrasAbertas()) { agendarVaca(); return; }
+    const d = decisaoVaca(r.vez);
+    if (d.tipo === 'duvida') duvidar();
+    else darLance(d.v);
+  }, espera);
+}
+
+function bonito(v, acima) {
+  if (v < 100) return v;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)) - 1);
+  const arred = Math.round(v / mag) * mag;
+  return arred > acima ? arred : v;
+}
+
+function decisaoVaca(i) {
+  const r = R();
+  const q = Q();
+  const d = DIFS[S.dificuldade] || DIFS.medio;
+  const est = r.est[i];
+  const ano = ehAno(q);
+  // chance (na cabeça da vaca) de a resposta ser pelo menos b
+  const pelomenos = (b) => {
+    if (b <= 0) return 1;
+    if (ano) return 1 - Phi((b - est) / d.ano);
+    return 1 - Phi((Math.log1p(b) - Math.log1p(Math.max(0, est))) / d.qtd);
+  };
+  const u = ultimo();
+  if (!u) {
+    let v;
+    if (ano) v = Math.round(est - (20 + Math.random() * 90) * (d.ano / 30));
+    else v = Math.floor(Math.max(0, est) * (0.3 + Math.random() * 0.4));
+    return { tipo: 'lance', v: Math.max(0, bonito(v, -1)) };
+  }
+  const limiar = 0.4 + (Math.random() - 0.5) * 0.16;
+  if (pelomenos(u.v) < limiar) return { tipo: 'duvida' };
+  const base = ano ? 2 + Math.random() * 20 : u.v * (0.03 + Math.random() * 0.25);
+  let v = bonito(u.v + Math.max(1, Math.round(base)), u.v);
+  if (pelomenos(v) < 0.55) v = u.v + 1;
+  if (pelomenos(v) < limiar) return { tipo: 'duvida' };
+  return { tipo: 'lance', v };
+}
+
+/* ================= telas ================= */
+function render(op = {}) {
+  ['inicio', 'config', 'turno', 'revelacao', 'fim'].forEach((t) => { $('#tela-' + t).hidden = S.tela !== t; });
+  if (S.tela === 'config') renderConfig();
+  if (S.tela === 'turno') renderTurno(op);
+  if (S.tela === 'revelacao') renderRevelacao();
+  if (S.tela === 'fim') renderFim();
+  pintarIconesSom();
+}
+
+function av(j, extra = '') { return `<span class="av ${extra}">${vacaSVG(j.pelagem, j.coleira, j.semente)}</span>`; }
+function seg(acao, valor, atual, rotulo, sub) {
+  return `<button data-acao="${acao}" data-v="${valor}" aria-pressed="${String(valor) === String(atual)}">${rotulo}${sub ? `<small>${sub}</small>` : ''}</button>`;
+}
+
+function renderConfig() {
+  const p = S.prefs;
+  const el = $('#tela-config');
+  const limites = [3, 5, 7].map((n) => seg('limite', n, p.limite, n)).join('');
+  let corpo;
+  if (S.modo === 'amigos') {
+    const linhas = p.amigos.map((a, i) => `
+      <li>
+        <button class="troca-vaca" data-acao="pelagem" data-i="${i}" aria-label="Trocar a pelagem da vaca ${i + 1}">${vacaSVG(a.pelagem, i, i + 1)}</button>
+        <input class="campo" id="nome-${i}" data-i="${i}" maxlength="14" autocomplete="off" enterkeyhint="next" placeholder="${NOMES_VACAS[i % NOMES_VACAS.length]}" value="${esc(a.nome || '')}" aria-label="Nome da vaca ${i + 1}">
+        <button class="tirar" data-acao="tirar" data-i="${i}" aria-label="Tirar a vaca ${i + 1}" ${p.amigos.length <= 2 ? 'disabled' : ''}>×</button>
+      </li>`).join('');
+    corpo = `
+      <div class="bloco">
+        <span class="rotulo">Quem vai jogar?</span>
+        <small>Toque na vaca para trocar a pelagem. Nome vazio vira o nome sugerido.</small>
+        <ul class="lista-vacas">${linhas}</ul>
+        ${p.amigos.length < 10 ? '<button class="btn btn-neutro" data-acao="mais-vaca">+ Mais uma vaca</button>' : ''}
+      </div>`;
+  } else {
+    const nb = [1, 2, 3, 4, 5].map((n) => seg('nbots', n, p.nBots, n)).join('');
+    const dif = Object.keys(DIFS).map((k) => seg('dif', k, p.dificuldade, DIFS[k].nome, DIFS[k].dica)).join('');
+    corpo = `
+      <div class="bloco">
+        <label for="seu-nome">Seu nome</label>
+        <input class="campo" id="seu-nome" maxlength="14" autocomplete="off" placeholder="Você" value="${esc(p.seuNome || '')}">
+      </div>
+      <div class="bloco"><span class="rotulo">Quantas vacas contra você?</span><div class="seg">${nb}</div></div>
+      <div class="bloco"><span class="rotulo">Esperteza das vacas</span><div class="seg">${dif}</div></div>`;
+  }
+  el.innerHTML = `
+    <div class="cabeca">
+      <button class="btn-texto" data-acao="inicio">‹ Voltar</button>
+      <h2>${S.modo === 'amigos' ? 'Jogar com amigos' : 'Contra as vacas'}</h2>
+      <button class="btn-icone" data-acao="som" data-som-icone></button>
+    </div>
+    ${corpo}
+    <div class="bloco">
+      <span class="rotulo">Tosses para perder</span>
+      <div class="seg">${limites}</div>
+      <small>A primeira vaca a tossir essa quantidade de vezes perde o jogo.</small>
+    </div>
+    <div class="config-acoes">
+      <button class="btn btn-verde" data-acao="comecar">Começar o leilão</button>
+      <button class="btn-texto" data-acao="regras">Como jogar</button>
+    </div>`;
+}
+
+function pips(j) {
+  let s = '';
+  for (let k = 0; k < S.limite; k++) s += `<i class="${k < j.tosses ? 'on' : ''}"></i>`;
+  return `<span class="pips" aria-label="${j.tosses} de ${S.limite} tosses">${s}</span>`;
+}
+
+function textoVisor() {
+  const r = R();
+  if (r && S.jogadores[r.vez].bot) return `<span class="num ph">${ultimo() ? 'Vai aumentar ou duvidar?' : 'Vai dar o primeiro lance'}</span>`;
+  if (!S.digitado) return `<span class="num ph">${ultimo() ? 'Lance maior que ' + fmt(ultimo().v) : 'Primeiro lance: qualquer número'}</span>`;
+  return `<span class="num">${fmt(Number(S.digitado))}</span>`;
+}
+
+let ultimoNLances = -1;
+function renderTurno(op) {
+  const r = R(); const q = Q(); const u = ultimo();
+  const vez = S.jogadores[r.vez];
+  const el = $('#tela-turno');
+  const placar = S.jogadores.map((j, i) => `
+    <li class="${i === r.vez ? 'vez' : ''}">${av(j)}<span class="nome">${esc(j.nome)}</span>${pips(j)}</li>`).join('');
+  const nomeLance = u ? (ehVoce(S.jogadores[u.p]) ? 'seu lance' : 'lance de ' + esc(S.jogadores[u.p].nome)) : '';
+  const longo = u && fmt(u.v).length > 9;
+  const hist = r.lances.slice(-4, -1).map((l) => `<li>${esc(S.jogadores[l.p].nome)} ${fmt(l.v)}</li>`).join('');
+  const vezTxt = vez.bot
+    ? `<span class="quem"><b class="pensando">${esc(vez.nome)} está pensando</b></span>`
+    : `<span class="quem">${ehVoce(vez) ? '<b>Sua vez</b>' : 'Vez de <b>' + esc(vez.nome) + '</b>'}</span>`;
+  const minTxt = fmt(minimo());
+  const mais1 = vez.bot ? '' : `<button class="mais1" data-acao="mais1">${!u ? 'Zero' : minTxt.length > 7 ? '+1' : '+1 → ' + minTxt}</button>`;
+  el.innerHTML = `
+    <div class="topo-rodada">
+      <button class="btn-texto" data-acao="sair" id="btn-sair">‹ Sair</button>
+      <span class="lote-n">Lote ${String(S.nRodada).padStart(2, '0')}</span>
+      <span class="direita">
+        <button class="btn-icone ajuda" data-acao="regras" aria-label="Como jogar">?</button>
+        <button class="btn-icone" data-acao="som" data-som-icone></button>
+      </span>
+    </div>
+    <ul class="placar" aria-label="Placar">${placar}</ul>
+    <article class="pergunta">
+      <div class="eyebrow"><span>${esc(q.c)}</span>${r.dobro ? '<span class="leiteira">Rodada leiteira · 2 tosses</span>' : ''}</div>
+      <h2>${esc(q.q)}</h2>
+    </article>
+    <div class="tabuleta${op.batida ? ' batida' : ''}" aria-live="polite">
+      <div class="rotulo">Lance atual</div>
+      ${u ? `<div class="lance${longo ? ' longo' : ''}">${fmt(u.v)}</div><div class="de">${nomeLance.charAt(0).toUpperCase() + nomeLance.slice(1)}</div>`
+          : '<div class="lance vazio">Ninguém deu lance ainda</div>'}
+      ${hist ? `<ol class="historico" aria-label="Lances anteriores">${hist}</ol>` : ''}
+    </div>
+    <div class="visor" id="visor">${av(vez)}<div class="vtxt">${vezTxt}${textoVisor()}</div>${mais1}</div>
+    <div class="controles${vez.bot ? ' bloqueado' : ''}" ${vez.bot ? 'aria-hidden="true"' : ''}>
+      <div class="teclado">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-acao="tecla" data-v="${n}">${n}</button>`).join('')}
+        <button class="fn" data-acao="tecla" data-v="000">000</button>
+        <button data-acao="tecla" data-v="0">0</button>
+        <button class="fn" data-acao="tecla" data-v="apagar" aria-label="Apagar">⌫</button>
+      </div>
+      <div class="acoes">
+        <button class="btn btn-verde" data-acao="chutar">Dar lance</button>
+        <button class="btn btn-celeiro btn-grito" data-acao="duvidar" ${u ? '' : 'disabled'}>Nem que a vaca tussa!</button>
+      </div>
+    </div>`;
+  ultimoNLances = r.lances.length;
+}
+
+function atualizarVisor() {
+  const v = $('#visor');
+  if (!v) return;
+  const n = v.querySelector('.num');
+  n.outerHTML = textoVisor();
+}
+
+function errarVisor(msg) {
+  const v = $('#visor');
+  if (v) { v.classList.remove('erro'); void v.offsetWidth; v.classList.add('erro'); }
+  vibrar(40);
+  toast(msg);
+}
+
+function renderRevelacao() {
+  const rv = S.revelacao; const q = Q();
+  const des = S.jogadores[rv.desafiante], chu = S.jogadores[rv.chutador], per = S.jogadores[rv.perdedor];
+  const el = $('#tela-revelacao');
+  const quem = `<b>${esc(des.nome)}</b> duvidou ${ehVoce(chu) ? 'do <b>seu</b> lance' : 'do lance de <b>' + esc(chu.nome) + '</b>'}.`;
+  const explica = rv.valeu
+    ? `A resposta é ${fmt(rv.resposta)}${rv.resposta === rv.lance ? ', exatamente o lance' : ', maior que o lance'}. O lance valia, então quem duvidou tossiu.`
+    : `A resposta é ${fmt(rv.resposta)}, menor que ${fmt(rv.lance)}. O lance passou da conta.`;
+  const titulo = `${esc(per.nome)} ${rv.pts > 1 ? 'tossiu duas vezes' : 'tossiu'}!`;
+  const resta = S.limite - per.tosses;
+  const situacao = rv.fim ? 'Chegou ao limite de tosses.' : `Faltam ${resta} ${resta === 1 ? 'tosse' : 'tosses'} para ${ehVoce(per) ? 'você perder' : esc(per.nome) + ' perder'}.`;
+  el.innerHTML = `
+    <p class="grito">Nem que a vaca tussa!</p>
+    <p class="quem">${quem}</p>
+    <p class="mini-q">${esc(q.q)}</p>
+    <div class="duelo">
+      <div class="caixa lc"><span class="rotulo">Lance</span><span class="num">${fmt(rv.lance)}</span></div>
+      <div class="caixa rs"><span class="rotulo">Resposta</span><span class="num" id="num-resposta">${rv.animado ? fmt(rv.resposta) : '?'}</span></div>
+    </div>
+    <div class="veredito${rv.animado ? ' mostrar' : ''}" id="veredito">
+      ${av(per, 'perdedora')}
+      <h3>${titulo}${rv.pts > 1 ? '<span class="mais2">leiteira</span>' : ''}</h3>
+      <p>${explica} ${situacao}</p>
+      ${q.n ? `<p class="nota">${esc(q.n)}</p>` : ''}
+      <button class="btn btn-verde" data-acao="proxima">${rv.fim ? 'Ver quem perdeu' : 'Próxima pergunta'}</button>
+    </div>`;
+  if (!rv.animado) animarRevelacao(rv);
+}
+
+let animT = null;
+function animarRevelacao(rv) {
+  cancelAnimationFrame(animT);
+  const num = $('#num-resposta');
+  const fim = () => {
+    rv.animado = true;
+    num.textContent = fmt(rv.resposta);
+    const ver = $('#veredito');
+    ver.classList.add('mostrar');
+    const a = ver.querySelector('.perdedora');
+    if (a) { a.classList.remove('tossindo'); void a.offsetWidth; a.classList.add('tossindo'); }
+    Som.tosse(rv.pts > 1 ? 4 : 2);
+    vibrar([80, 60, 80]);
+    const b = ver.querySelector('button'); if (b) setTimeout(() => b.focus({ preventScroll: true }), 50);
+  };
+  if (reduzMov()) { fim(); return; }
+  const alvo = rv.resposta;
+  const t0 = performance.now() + 700;
+  const dur = 1300;
+  const passo = (agora) => {
+    if (S.revelacao !== rv) return;
+    const k = Math.min(1, Math.max(0, (agora - t0) / dur));
+    const e = 1 - Math.pow(1 - k, 3);
+    num.textContent = agora < t0 ? '?' : fmt(Math.round(alvo * e));
+    if (k < 1) animT = requestAnimationFrame(passo);
+    else setTimeout(fim, 180);
+  };
+  animT = requestAnimationFrame(passo);
+}
+
+function renderFim() {
+  const el = $('#tela-fim');
+  const lim = S.limite;
+  const perIdx = S.jogadores.reduce((m, j, i) => (j.tosses > S.jogadores[m].tosses ? i : m), 0);
+  const per = S.jogadores[perIdx];
+  const voceJoga = S.modo === 'solo';
+  let sub;
+  if (voceJoga && perIdx === 0) sub = `Você chegou a ${lim} tosses. As vacas ganharam desta vez.`;
+  else if (voceJoga) sub = `${esc(per.nome)} chegou a ${lim} tosses. Você ganhou, junto com as outras vacas!`;
+  else sub = `${esc(per.nome)} chegou a ${lim} tosses. Todas as outras vacas ganharam.`;
+  const ordem = S.jogadores.map((j, i) => ({ j, i })).sort((a, b) => a.j.tosses - b.j.tosses);
+  const lista = ordem.map((o, k) => `
+    <li class="${o.i === perIdx ? 'perdeu' : ''}">
+      <span class="pos">${k + 1}</span>${av(o.j)}<span class="nm">${esc(o.j.nome)}</span>
+      <span class="ts">${o.j.tosses} ${o.j.tosses === 1 ? 'tosse' : 'tosses'}</span>
+    </li>`).join('');
+  el.innerHTML = `
+    <div class="eyebrow">Fim do leilão · ${S.nRodada} ${S.nRodada === 1 ? 'pergunta' : 'perguntas'}</div>
+    ${av(per, 'perdedora tossindo')}
+    <h2>${ehVoce(per) ? 'Você tossiu de vez!' : esc(per.nome) + ' tossiu de vez!'}</h2>
+    <p>${sub}</p>
+    <ol class="ranking">${lista}</ol>
+    <div class="fim-acoes">
+      <button class="btn btn-verde" data-acao="revanche">Revanche</button>
+      <button class="btn btn-neutro" data-acao="inicio">Início</button>
+    </div>`;
+}
+
+/* ================= ações ================= */
+let sairT = null;
+const ACOES = {
+  'som'() { S.prefs.som = !S.prefs.som; salvarPrefs(); pintarIconesSom(); if (S.prefs.som) Som.mu(1.1, 0.7); },
+  'regras'() { $('#regras').hidden = false; $('#regras [aria-selected="true"]').focus({ preventScroll: true }); },
+  'fechar-regras'() { $('#regras').hidden = true; },
+  'aba'(b) { mostrarAba(b.dataset.v, true); },
+  'modo-amigos'() { S.modo = 'amigos'; S.tela = 'config'; render(); Som.mu(1); },
+  'modo-solo'() { S.modo = 'solo'; S.tela = 'config'; render(); Som.mu(0.9); },
+  'inicio'() { clearTimeout(vacaT); S.tela = 'inicio'; S.rodada = null; S.revelacao = null; render(); window.scrollTo(0, 0); },
+  'pelagem'(b) { const i = +b.dataset.i; const a = S.prefs.amigos[i]; a.pelagem = (a.pelagem + 1) % PELAGENS.length; salvarPrefs(); b.innerHTML = vacaSVG(a.pelagem, i, i + 1); Som.tecla(); },
+  'mais-vaca'() { const a = S.prefs.amigos; if (a.length >= 10) return; a.push({ nome: '', pelagem: a.length % PELAGENS.length }); salvarPrefs(); renderConfig(); pintarIconesSom(); const inp = $('#nome-' + (a.length - 1)); if (inp) inp.focus(); },
+  'tirar'(b) { const a = S.prefs.amigos; if (a.length <= 2) return; a.splice(+b.dataset.i, 1); salvarPrefs(); renderConfig(); pintarIconesSom(); },
+  'nbots'(b) { S.prefs.nBots = +b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
+  'dif'(b) { S.prefs.dificuldade = b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
+  'limite'(b) { S.prefs.limite = +b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
+  'comecar'() { montarJogadores(); novoJogo(); window.scrollTo(0, 0); },
+  'tecla'(b) {
+    const r = R(); if (!r || S.jogadores[r.vez].bot) return;
+    const v = b.dataset.v;
+    let d = S.digitado;
+    if (v === 'apagar') d = d.slice(0, -1);
+    else if (v === '000') { if (d && d !== '0' && d.length <= 9) d += '000'; }
+    else if (d.length < 12) d = d === '0' ? v : d + v;
+    S.digitado = d;
+    Som.tecla();
+    atualizarVisor();
+  },
+  'mais1'() { const r = R(); if (!r || S.jogadores[r.vez].bot) return; S.digitado = String(minimo()); Som.tecla(); atualizarVisor(); },
+  'chutar'() {
+    const r = R(); if (!r || S.jogadores[r.vez].bot) return;
+    if (S.digitado === '') { errarVisor(ultimo() ? 'Digite um lance maior que ' + fmt(ultimo().v) : 'Digite um número para o lance'); return; }
+    const v = Number(S.digitado);
+    if (v < minimo()) { errarVisor('O lance precisa ser maior que ' + fmt(ultimo().v)); return; }
+    darLance(v);
+  },
+  'duvidar'() { const r = R(); if (!r || S.jogadores[r.vez].bot || !ultimo()) return; duvidar(); },
+  'sair'(b) {
+    if (b.dataset.armado === '1') { clearTimeout(sairT); ACOES.inicio(); return; }
+    b.dataset.armado = '1';
+    b.textContent = 'Sair mesmo?';
+    clearTimeout(sairT);
+    sairT = setTimeout(() => { b.dataset.armado = ''; b.textContent = '‹ Sair'; }, 3000);
+  },
+  'proxima'() {
+    const rv = S.revelacao; if (!rv) return;
+    if (!rv.animado) { cancelAnimationFrame(animT); rv.animado = true; renderRevelacao(); return; }
+    window.scrollTo(0, 0);
+    if (rv.fim) {
+      S.tela = 'fim'; render();
+      const perdeuVoce = S.modo === 'solo' && rv.perdedor === 0;
+      if (perdeuVoce) Som.mu(0.75, 1.4); else Som.festa();
+      return;
+    }
+    iniciarRodada(rv.perdedor);
+  },
+  'revanche'() { novoJogo(); window.scrollTo(0, 0); },
+};
+
+document.getElementById('app').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-acao]');
+  if (!b || b.disabled) return;
+  const f = ACOES[b.dataset.acao];
+  if (f) f(b, ev);
+});
+$('#regras').addEventListener('click', (ev) => { if (ev.target.id === 'regras') ACOES['fechar-regras'](); });
+
+document.getElementById('app').addEventListener('input', (ev) => {
+  const t = ev.target;
+  if (t.id === 'seu-nome') { S.prefs.seuNome = t.value; salvarPrefs(); }
+  else if (t.id && t.id.startsWith('nome-')) { const a = S.prefs.amigos[+t.dataset.i]; if (a) { a.nome = t.value; salvarPrefs(); } }
+});
+document.getElementById('app').addEventListener('keydown', (ev) => {
+  const t = ev.target;
+  if (ev.key === 'Enter' && t.id && t.id.startsWith('nome-')) {
+    ev.preventDefault();
+    const prox = $('#nome-' + (+t.dataset.i + 1));
+    if (prox) prox.focus(); else t.blur();
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !$('#regras').hidden) { ACOES['fechar-regras'](); return; }
+  if (S.tela !== 'turno' || regrasAbertas() || ev.target.tagName === 'INPUT' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const r = R(); if (!r || S.jogadores[r.vez].bot) return;
+  if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); ACOES.tecla({ dataset: { v: ev.key } }); }
+  else if (ev.key === 'Backspace') { ev.preventDefault(); ACOES.tecla({ dataset: { v: 'apagar' } }); }
+  else if (ev.key === 'Enter') { ev.preventDefault(); ACOES.chutar(); }
+});
+
+/* ================= instruções ================= */
+const ABAS = ['regras', 'app', 'dicas'];
+function mostrarAba(nome, focar) {
+  ABAS.forEach((a) => {
+    const aba = $('#aba-' + a), painel = $('#painel-' + a), ativa = a === nome;
+    aba.setAttribute('aria-selected', String(ativa));
+    aba.tabIndex = ativa ? 0 : -1;
+    painel.hidden = !ativa;
+    if (ativa) { painel.scrollTop = 0; if (focar) aba.focus({ preventScroll: true }); }
+  });
+}
+$('.abas').addEventListener('keydown', (ev) => {
+  const atual = ABAS.findIndex((a) => $('#aba-' + a).getAttribute('aria-selected') === 'true');
+  if (ev.key === 'ArrowRight') { ev.preventDefault(); mostrarAba(ABAS[(atual + 1) % ABAS.length], true); }
+  if (ev.key === 'ArrowLeft') { ev.preventDefault(); mostrarAba(ABAS[(atual + ABAS.length - 1) % ABAS.length], true); }
+});
+const regrasAbertas = () => !$('#regras').hidden;
+
+/* ================= início ================= */
+function montarInicio() {
+  $('#vaca-hero').innerHTML = vacaSVG(0, 1, 4);
+  $('#ic-amigos').innerHTML = vacaSVG(1, 3, 2) + vacaSVG(3, 0, 5);
+  $('#ic-solo').innerHTML = vacaSVG(2, 2, 3);
+  $('#guia-amigos').innerHTML = `<span class="av">${vacaSVG(1, 3, 2)}</span><span class="av">${vacaSVG(3, 0, 5)}</span>`;
+  $('#guia-solo').innerHTML = `<span class="av">${vacaSVG(2, 2, 3)}</span>`;
+  $('#guia-placar').innerHTML = vacaSVG(4, 5, 6);
+  // a dica de instalação só faz sentido na versão publicada como app, fora do modo instalado
+  const instalavel = document.querySelector('link[rel="manifest"]') && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  $('#guia-instalar').hidden = !instalavel;
+  pintarIconesSom();
+}
+
+function boot(data) {
+  const salvo = data && data.estado;
+  if (salvo && salvo.tela) {
+    S = salvo;
+    if (S.revelacao) S.revelacao.animado = true;
+  } else {
+    S = novoEstado(carregarPrefs());
+  }
+  montarInicio();
+  render();
+  if (S.tela === 'turno') agendarVaca();
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === 'function') { try { hot.snapshot(() => ({ estado: S })); } catch (e) { /* sem hot reload */ } }
+if (hot && typeof hot.ready === 'function') hot.ready(boot);
+else boot((hot && hot.data) || {});
+
+// usado pelos testes automáticos
+window.__vaca = { get S() { return S; }, PERGUNTAS, decisaoVaca, darLance, duvidar };
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
