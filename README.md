@@ -19,7 +19,15 @@ As regras, o uso do app e dicas de estratégia também estão dentro do jogo, no
 3. Em vez de dar lance, você pode gritar "Nem que a vaca tussa!" para duvidar do último lance.
 4. Se a resposta for igual ou maior que o lance, quem gritou tosse. Se for menor, quem deu o lance tosse.
 5. Quem tossiu começa a próxima rodada. Na rodada leiteira, quem perde tosse duas vezes.
-6. A primeira vaca a chegar no limite de tosses (3, 5 ou 7) perde. Todas as outras ganham.
+6. A primeira vaca a chegar no limite de tosses perde. Todas as outras ganham. O limite é escolhido antes da partida, de 1 a 99.
+
+## Perguntas
+
+- São quase 400 perguntas, a maioria bem difícil, para ninguém acertar de primeira.
+- Algumas não têm número oficial, como as batatas de uma porção grande do McDonald's. Nelas aparece o selo
+  **Resposta aproximada**, e o jogo usa a estimativa mais citada.
+- O jogo guarda no celular as perguntas que já saíram e dá preferência às que ainda não apareceram.
+- Antes do primeiro lance da rodada, o botão **Pular pergunta** troca a pergunta por outra.
 
 ## Arquivos
 
@@ -49,6 +57,13 @@ As perguntas ficam na lista `PERGUNTAS` no começo do `<script>` do `jogo.html`:
 ```js
 { c: 'Categoria', q: 'Texto da pergunta?', a: 123, n: 'Curiosidade opcional mostrada depois.' },
 ```
+
+Campos opcionais:
+
+- `d: 1` marca a pergunta como difícil. As vacas do computador também chutam mais longe nelas.
+- `e: 1` marca a resposta como aproximada e mostra o selo **Resposta aproximada**.
+
+A resposta precisa ser um número inteiro e não negativo, porque o teclado do jogo não tem vírgula nem sinal de menos.
 
 Perguntas que começam com "Em que ano" são tratadas como anos pelas vacas do computador,
 que chutam perto do ano certo em vez de chutar números aleatórios.

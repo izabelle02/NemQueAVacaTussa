@@ -240,6 +240,15 @@ button { font: inherit; color: inherit; }
 .seg button small { display: block; font-weight: 600; font-size: .78rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
 .seg button[aria-pressed="true"] small { color: var(--bg); opacity: .8; }
+.passo { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; max-width: 260px; }
+.passo button {
+  height: 48px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset, 0 3px 0 var(--press);
+  font-weight: 800; font-size: 1.5rem; line-height: 1;
+}
+.passo button:active { transform: translateY(2px); box-shadow: 0 0 0 2px var(--line) inset, 0 1px 0 var(--press); }
+.passo .campo { text-align: center; font-family: var(--f-num); font-size: 1.3rem; -moz-appearance: textfield; }
+.passo .campo::-webkit-outer-spin-button, .passo .campo::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .config-acoes { display: grid; gap: 8px; margin-top: 4px; }
 
 /* ---------- rodada ---------- */
@@ -266,6 +275,8 @@ button { font: inherit; color: inherit; }
 .pips { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; max-width: 60px; }
 .pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
 .pips i.on { background: var(--barn); }
+.pips-num { font-weight: 800; font-size: .76rem; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pips-num.on { color: var(--barn); }
 
 .pergunta { background: var(--surface); border-radius: 16px; padding: 10px 14px 12px; box-shadow: 0 0 0 2px var(--line) inset; }
 .pergunta .eyebrow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
@@ -273,6 +284,17 @@ button { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 8px; border-radius: 999px;
   background: var(--straw); color: var(--straw-ink); letter-spacing: .04em;
+}
+.aprox {
+  display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 999px;
+  box-shadow: 0 0 0 1.5px var(--muted) inset; letter-spacing: .04em;
+}
+.pular {
+  margin-left: auto;
+  border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  background: var(--bg-2); color: var(--ink);
+  font-weight: 800; font-size: .8rem; letter-spacing: 0; text-transform: none;
 }
 .pergunta h2 { margin: 4px 0 0; font-size: 1.16rem; line-height: 1.22; font-weight: 800; text-wrap: balance; }
 
@@ -450,6 +472,7 @@ button { font: inherit; color: inherit; }
 .mini.celeiro { background: var(--barn); color: var(--barn-ink); font-family: var(--f-display); font-weight: 400; font-size: .8rem; }
 .mini.tecla { background: var(--surface); box-shadow: 0 0 0 2px var(--line) inset, 0 2px 0 var(--press); font-family: var(--f-num); min-width: 40px; }
 .mini.mais { background: var(--bg-2); box-shadow: none; }
+.mini.aprox-mini { background: none; box-shadow: 0 0 0 1.5px var(--muted) inset; border-radius: 999px; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .mini.palha { background: var(--straw); color: var(--straw-ink); box-shadow: none; border-radius: 999px; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; }
 .mini-placar { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 2px var(--grass) inset; }
 .mini-placar .av { width: 30px; }
@@ -543,7 +566,7 @@ button { font: inherit; color: inherit; }
           <li>Se achar que o último lance passou da conta, grite <b>"Nem que a vaca tussa!"</b> em vez de dar lance.</li>
           <li>A resposta aparece. Se ela for <b>igual ou maior</b> que o lance, o lance valia e quem gritou tosse. Se for <b>menor</b>, quem deu o lance tosse.</li>
           <li>Quem tossiu começa a próxima rodada. Na <b>rodada leiteira</b>, quem perde tosse duas vezes.</li>
-          <li>A primeira vaca a chegar no limite de tosses perde o jogo. Todas as outras ganham.</li>
+          <li>A primeira vaca a chegar no limite de tosses escolhido antes da partida perde o jogo. Todas as outras ganham.</li>
         </ol>
         <div class="exemplo">
           <p class="eyebrow">Exemplo de rodada</p>
@@ -574,7 +597,11 @@ button { font: inherit; color: inherit; }
           <li><span class="amostra"><span class="mini celeiro">Nem que a vaca tussa!</span></span>
             <div><b>Duvidar</b><p>Duvida do último lance e revela a resposta. Fica liberado depois do primeiro lance da rodada.</p></div></li>
           <li><span class="amostra"><span class="mini-placar"><span class="av" id="guia-placar"></span><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></span>
-            <div><b>Placar</b><p>Fica no alto da tela. A vaca da vez tem borda verde, e as bolinhas vermelhas são as tosses de cada uma.</p></div></li>
+            <div><b>Placar</b><p>Fica no alto da tela. A vaca da vez tem borda verde, e as bolinhas vermelhas são as tosses de cada uma. Com limite acima de 10 tosses, aparece em número, como 3/20.</p></div></li>
+          <li><span class="amostra"><span class="mini mais">Pular ›</span></span>
+            <div><b>Pular pergunta</b><p>Troca a pergunta antes do primeiro lance da rodada, por exemplo quando ela já saiu em outra partida. Depois do primeiro lance, o botão some. O app também guarda as perguntas que já saíram e dá preferência às novas.</p></div></li>
+          <li><span class="amostra"><span class="mini aprox-mini">≈ Aproximada</span></span>
+            <div><b>Resposta aproximada</b><p>Algumas perguntas não têm número oficial, como as batatas de uma porção do McDonald's. Nelas aparece esse selo, e o app usa a estimativa mais citada.</p></div></li>
           <li><span class="amostra"><span class="mini palha">Leiteira</span></span>
             <div><b>Rodada leiteira</b><p>Aparece de vez em quando, marcada em amarelo na pergunta. Quem perder essa rodada tosse duas vezes.</p></div></li>
           <li><span class="amostra"><span class="mini mais">‹ Sair</span></span>
@@ -747,6 +774,296 @@ const PERGUNTAS = [
   { c: 'Jogos e números', q: 'Quantos zeros tem o número um bilhão?', a: 9 },
   { c: 'Jogos e números', q: 'Quantos graus dá a soma dos ângulos internos de um hexágono?', a: 720 },
   { c: 'Jogos e números', q: 'Quanto é 25% de 840?', a: 210 },
+
+  /* ---------- difíceis (d: 1). e: 1 marca resposta aproximada, sem número oficial ---------- */
+  { c: 'Dia a dia', d: 1, e: 1, q: "Quantas batatas vêm, em média, numa porção grande de batata frita do McDonald's?", a: 200, n: 'Não há contagem oficial, a batata é vendida por peso. A grande pesa uns 150 g, e contagens caseiras acham cerca de 100 batatas numa pequena de 71 g.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos pontos de costura tem uma bola de beisebol?', a: 108, n: 'São pontos duplos, costurados à mão.' },
+  { c: 'Dia a dia', d: 1, q: 'Somando os pontinhos de todas as peças de um dominó comum, quanto dá?', a: 168 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos gramas pesa a moeda atual de 1 real?', a: 7 },
+  { c: 'Dia a dia', d: 1, q: 'Quantas folhas tem uma resma de papel?', a: 500 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos milímetros de altura tem uma folha A4?', a: 297 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos centímetros quadrados tem uma folha A4, arredondando?', a: 624, n: '21 cm vezes 29,7 cm dá 623,7 cm².' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos gramas pesa uma folha A4 de papel comum, arredondando?', a: 5, n: 'O papel comum tem 75 gramas por metro quadrado. Uma folha A4 pesa uns 4,7 g.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos pixels tem uma tela Full HD?', a: 2073600, n: '1920 colunas vezes 1080 linhas.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos caracteres cabiam num tweet antes de 2017?', a: 140 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos segundos durava um vídeo do Vine?', a: 6 },
+  { c: 'Dia a dia', d: 1, q: 'Quantas pessoas, no máximo, cabem num grupo de WhatsApp?', a: 1024 },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantas gotas, aproximadamente, tem um litro de água?', a: 20000, n: 'Um conta-gotas de farmácia solta cerca de 20 gotas por mililitro.' },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantas sementinhas tem, em média, um morango?', a: 200 },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantos grãos tem, em média, uma espiga de milho?', a: 800, n: 'E as fileiras de grãos são sempre em número par.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantas camadas de massa tem uma massa folhada clássica?', a: 729, n: 'São seis dobras em três: 3 elevado a 6.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos mililitros tem uma colher de sopa, como medida de receita?', a: 15 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos litros de água cabem numa piscina olímpica de 2 metros de profundidade?', a: 2500000, n: '50 m por 25 m por 2 m dá 2.500 metros cúbicos.' },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantos litros de leite são necessários para fazer 1 kg de muçarela?', a: 10 },
+  { c: 'Dia a dia', d: 1, q: 'Quantas calorias tem 1 grama de gordura?', a: 9 },
+  { c: 'Dia a dia', d: 1, q: 'Quantas calorias tem 1 grama de proteína?', a: 4 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos dias leva para um ovo de galinha chocar?', a: 21 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos pedaços de pão tem um Big Mac?', a: 3, n: 'O pedaço do meio separa os dois hambúrgueres.' },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantos litros de seiva de bordo são fervidos para fazer 1 litro de xarope de bordo?', a: 40 },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantos litros de água são gastos para produzir 1 kg de carne bovina?', a: 15415, n: 'Estimativa da Water Footprint Network, contando a água da ração e do pasto.' },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantos anos uma garrafa plástica leva para se decompor na natureza?', a: 450 },
+  { c: 'Dia a dia', d: 1, e: 1, q: 'Quantas palavras uma pessoa fala, em média, por dia?', a: 16000, n: 'Resultado de um estudo de 2007 que gravou o dia de quase 400 estudantes.' },
+  { c: 'Dia a dia', d: 1, q: 'Qual é o valor da nota mais alta do real?', a: 200, n: 'A nota do lobo-guará, lançada em 2020.' },
+  { c: 'Dia a dia', d: 1, q: 'Quantos gramas tem uma libra, arredondando?', a: 454 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos gramas tem uma onça, a medida de peso, arredondando?', a: 28 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos metros tem uma milha terrestre, arredondando?', a: 1609 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos metros tem uma milha náutica?', a: 1852 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos mililitros tem um galão americano, arredondando?', a: 3785 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos metros quadrados tem um hectare?', a: 10000 },
+  { c: 'Dia a dia', d: 1, q: 'Quantos metros quadrados tem um alqueire paulista?', a: 24200, n: 'O alqueire mineiro tem o dobro: 48.400 m².' },
+
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos quilos tem uma arroba de boi?', a: 15 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos litros de saliva uma vaca chega a produzir por dia?', a: 150, n: 'Ela usa a saliva para ruminar. A produção fica entre 100 e 150 litros por dia.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos litros de água uma vaca leiteira bebe, em média, por dia?', a: 100, n: 'Fica entre 80 e 100 litros, e passa disso no calor.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos quilos pesa, em média, uma vaca holandesa adulta?', a: 650 },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos ossos tem um tubarão?', a: 0, n: 'Nenhum. O esqueleto do tubarão é todo de cartilagem.' },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos olhos tem uma abelha?', a: 5, n: 'Dois grandes nas laterais e três pequenos no alto da cabeça.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos dentes um tubarão-branco tem na boca ao mesmo tempo?', a: 300, n: 'Ficam em várias fileiras. Quando um cai, o de trás avança.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Qual é a velocidade máxima de um falcão-peregrino em mergulho, em km/h?', a: 389, n: 'É o animal mais rápido do planeta.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos quilos pesa o coração de uma baleia-azul?', a: 180, n: 'Medido em 2014, num coração preservado por um museu do Canadá.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos metros de comprimento tinha a maior baleia-azul já medida?', a: 30 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos ovos uma abelha-rainha consegue botar num só dia?', a: 2000 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantas abelhas vivem numa colmeia forte no verão?', a: 50000 },
+  { c: 'Vacas e bichos', d: 1, q: 'Em quantos compartimentos se divide o estômago de um camelo?', a: 3 },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos corações tem uma minhoca?', a: 5, n: 'São cinco pares de arcos que bombeiam o sangue.' },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos cromossomos tem um cachorro?', a: 78 },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos cromossomos tem uma batata?', a: 48, n: 'Dois a mais que o ser humano.' },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos cromossomos tem um chimpanzé?', a: 48 },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantas patas tem uma lagosta?', a: 10 },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos dias dura a gestação de uma porca?', a: 114, n: 'Três meses, três semanas e três dias.' },
+  { c: 'Vacas e bichos', d: 1, q: 'Quantos dias dura, em média, a gestação de uma cabra?', a: 150 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos dias dura, em média, a gestação de uma égua?', a: 340 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos gramas pesa, em média, um ovo de avestruz?', a: 1400 },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Segundo um estudo de 2022, quantos trilhões de formigas existem na Terra?', a: 20000, n: 'São cerca de 20 quatrilhões de formigas.' },
+  { c: 'Vacas e bichos', d: 1, e: 1, q: 'Quantos bilhões de árvores existem no planeta?', a: 3040, n: 'Estimativa de um estudo publicado na revista Nature em 2015.' },
+
+  { c: 'Corpo humano', d: 1, q: 'Quantos ossos formam o crânio humano?', a: 22 },
+  { c: 'Corpo humano', d: 1, q: 'Quantos ossinhos tem cada ouvido médio?', a: 3, n: 'Martelo, bigorna e estribo.' },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos trilhões de células tem o corpo de um adulto?', a: 37, n: 'Estimativa de 2013. O número exato ainda é estudado.' },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos bilhões de neurônios tem o cérebro humano?', a: 86, n: 'Contagem feita pela neurocientista brasileira Suzana Herculano-Houzel.' },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos quilômetros de vasos sanguíneos tem o corpo de um adulto?', a: 100000, n: 'Dá para dar duas voltas e meia na Terra.' },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos litros de sangue o coração bombeia por dia?', a: 7500 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantas vezes o coração bate, em média, por dia?', a: 100000 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos fios de cabelo tem, em média, uma cabeça?', a: 100000 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantas vezes uma pessoa respira, em média, por dia?', a: 20000 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos litros de ar uma pessoa respira por dia?', a: 11000 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos gramas pesa, em média, o cérebro de um adulto?', a: 1400 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos ossos tem um bebê ao nascer?', a: 300, n: 'Com o tempo, vários se juntam até chegar aos 206 do adulto.' },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos músculos tem o rosto humano?', a: 43 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos milímetros a unha da mão cresce por mês?', a: 3 },
+  { c: 'Corpo humano', d: 1, e: 1, q: 'Quantos centímetros o cabelo cresce por ano?', a: 15 },
+
+  { c: 'Brasil', d: 1, q: 'Quantos municípios tem o Brasil?', a: 5568, n: 'Somando o Distrito Federal e Fernando de Noronha, o IBGE chega a 5.570.' },
+  { c: 'Brasil', d: 1, q: 'Quantos municípios tem Minas Gerais?', a: 853 },
+  { c: 'Brasil', d: 1, q: 'Quantos municípios tem o estado de São Paulo?', a: 645 },
+  { c: 'Brasil', d: 1, q: 'Quantos estados brasileiros têm litoral?', a: 17 },
+  { c: 'Brasil', d: 1, q: 'Com quantos estados Minas Gerais faz fronteira, sem contar o DF?', a: 6, n: 'São Paulo, Rio, Espírito Santo, Bahia, Goiás e Mato Grosso do Sul.' },
+  { c: 'Brasil', d: 1, q: 'Quantos estados tem a região Nordeste?', a: 9 },
+  { c: 'Brasil', d: 1, q: 'Quantos quilômetros quadrados tem o Brasil, arredondando para o milhar?', a: 8510000 },
+  { c: 'Brasil', d: 1, q: 'Segundo o Censo de 2022, quantos milhões de habitantes tem o Brasil?', a: 203 },
+  { c: 'Brasil', d: 1, q: 'Segundo o Censo de 2022, quantos milhões de habitantes tem a cidade de São Paulo?', a: 11, n: 'São 11,4 milhões.' },
+  { c: 'Brasil', d: 1, q: 'Quantas ilhas tem Angra dos Reis?', a: 365, n: 'Uma para cada dia do ano.' },
+  { c: 'Brasil', d: 1, q: 'Quantas ilhas formam o arquipélago de Fernando de Noronha?', a: 21 },
+  { c: 'Brasil', d: 1, q: 'Quantos degraus tem a Escadaria Selarón, no Rio?', a: 215 },
+  { c: 'Brasil', d: 1, q: 'Quantos degraus tem a escadaria que leva até o Cristo Redentor?', a: 220 },
+  { c: 'Brasil', d: 1, q: 'Quantas toneladas pesa o Cristo Redentor?', a: 1145 },
+  { c: 'Brasil', d: 1, q: 'Quantos metros mede o Cristo Redentor de uma mão à outra?', a: 28 },
+  { c: 'Brasil', d: 1, q: 'Quantos metros de altitude tem o morro do Corcovado?', a: 710 },
+  { c: 'Brasil', d: 1, q: 'Quantos metros de extensão tem a Ponte Rio-Niterói?', a: 13290 },
+  { c: 'Brasil', d: 1, q: 'Quantos metros de comprimento tem a Avenida Paulista?', a: 2800 },
+  { c: 'Brasil', d: 1, q: 'Por quantos anos o Brasil foi colônia de Portugal?', a: 322, n: 'De 1500 a 1822.' },
+  { c: 'Brasil', d: 1, q: 'Quantas Constituições o Brasil já teve?', a: 7, n: '1824, 1891, 1934, 1937, 1946, 1967 e 1988.' },
+  { c: 'Brasil', d: 1, q: 'Quantos artigos tem a parte principal da Constituição de 1988?', a: 250 },
+  { c: 'Brasil', d: 1, q: 'Quantas moedas diferentes o Brasil teve desde 1942, contando o Real?', a: 8, n: 'Cruzeiro, Cruzeiro Novo, Cruzeiro de novo, Cruzado, Cruzado Novo, Cruzeiro outra vez, Cruzeiro Real e Real.' },
+  { c: 'Brasil', d: 1, q: 'Quantos anos durou a ditadura militar no Brasil?', a: 21, n: 'De 1964 a 1985.' },
+  { c: 'Brasil', d: 1, q: 'Quantos anos durou a Era Vargas, de 1930 a 1945?', a: 15 },
+  { c: 'Brasil', d: 1, q: 'Com quantos anos Dom Pedro II foi coroado imperador?', a: 15 },
+  { c: 'Brasil', d: 1, q: 'Em quantos meses Brasília foi construída até a inauguração?', a: 41 },
+  { c: 'Brasil', d: 1, q: 'Em que ano as mulheres conquistaram o direito de votar no Brasil?', a: 1932 },
+  { c: 'Brasil', d: 1, q: 'Em que ano Santos Dumont voou com o 14-bis em Paris?', a: 1906 },
+  { c: 'Brasil', d: 1, q: 'Em que ano a Petrobras foi criada?', a: 1953 },
+  { c: 'Brasil', d: 1, q: 'Em que ano a Embraer foi criada?', a: 1969 },
+  { c: 'Brasil', d: 1, q: 'Em que ano o Maracanã foi inaugurado?', a: 1950 },
+  { c: 'Brasil', d: 1, q: 'Em que ano o Pix começou a funcionar?', a: 2020 },
+  { c: 'Brasil', d: 1, q: 'Em que ano o Orkut foi lançado?', a: 2004 },
+  { c: 'Brasil', d: 1, q: 'Em que ano o primeiro Fusca foi fabricado no Brasil?', a: 1959 },
+  { c: 'Brasil', d: 1, q: 'Em que ano estreou a primeira versão do Sítio do Picapau Amarelo na TV Globo?', a: 1977 },
+  { c: 'Brasil', d: 1, q: 'Em que ano Monteiro Lobato publicou "A Menina do Narizinho Arrebitado"?', a: 1920 },
+  { c: 'Brasil', d: 1, q: 'Quantas letras tem a palavra "paralelepípedo"?', a: 14 },
+  { c: 'Brasil', d: 1, q: 'Quantas letras tem a palavra "inconstitucionalissimamente"?', a: 27 },
+  { c: 'Brasil', d: 1, q: 'Quantos estádios receberam jogos da Copa de 2014?', a: 12 },
+  { c: 'Brasil', d: 1, q: 'Por quantos anos Faustão apresentou o Domingão na Globo?', a: 32, n: 'De 1989 a 2021.' },
+  { c: 'Brasil', d: 1, q: 'Quantos capítulos teve a novela Avenida Brasil?', a: 179 },
+  { c: 'Brasil', d: 1, q: 'Quantos integrantes tinha a primeira formação dos Titãs?', a: 9 },
+  { c: 'Brasil', d: 1, q: 'Quantos integrantes tinham os Mamonas Assassinas?', a: 5 },
+  { c: 'Brasil', d: 1, q: 'Quantos capítulos tem o livro Dom Casmurro?', a: 148 },
+  { c: 'Brasil', d: 1, q: 'Quantos capítulos tem Memórias Póstumas de Brás Cubas?', a: 160 },
+  { c: 'Brasil', d: 1, q: 'Quantas indicações ao Oscar o filme "Ainda Estou Aqui" recebeu?', a: 3, n: 'Ganhou o de melhor filme internacional.' },
+
+  { c: 'Esporte', d: 1, q: 'Em que ano o Corinthians foi fundado?', a: 1910 },
+  { c: 'Esporte', d: 1, q: 'Em que ano o Palmeiras foi fundado, ainda como Palestra Itália?', a: 1914 },
+  { c: 'Esporte', d: 1, q: 'Em que ano o Santos foi fundado?', a: 1912 },
+  { c: 'Esporte', d: 1, q: 'Em que ano o Grêmio foi fundado?', a: 1903 },
+  { c: 'Esporte', d: 1, q: 'Em que ano o Fluminense foi fundado?', a: 1902 },
+  { c: 'Esporte', d: 1, q: 'Em que ano o Atlético Mineiro foi fundado?', a: 1908 },
+  { c: 'Esporte', d: 1, q: 'Quantas Copas América a seleção brasileira já ganhou?', a: 9 },
+  { c: 'Esporte', d: 1, q: 'Quantas medalhas o Brasil ganhou nas Olimpíadas de Paris, em 2024?', a: 20, n: 'Foram 3 ouros, 7 pratas e 10 bronzes.' },
+  { c: 'Esporte', d: 1, q: 'Quantas medalhas de ouro olímpicas o Brasil tinha somado até Paris 2024, contando ela?', a: 40 },
+  { c: 'Esporte', d: 1, q: 'Quantas medalhas olímpicas, no total, o Brasil tinha somado até Paris 2024, contando ela?', a: 170 },
+  { c: 'Esporte', d: 1, q: 'Quantos gols Pelé marcou em Copas do Mundo?', a: 12 },
+  { c: 'Esporte', d: 1, q: 'Com quantos anos Pelé ganhou sua primeira Copa do Mundo?', a: 17 },
+  { c: 'Esporte', d: 1, q: 'Quantos gols Pelé fez na final da Copa de 1958?', a: 2 },
+  { c: 'Esporte', d: 1, q: 'Quantos gols Ronaldo Fenômeno marcou em Copas do Mundo?', a: 15 },
+  { c: 'Esporte', d: 1, q: 'Quantos gols Miroslav Klose marcou em Copas do Mundo?', a: 16, n: 'É o recorde entre os homens.' },
+  { c: 'Esporte', d: 1, q: 'Quantos gols Marta marcou em Copas do Mundo?', a: 17, n: 'É o recorde entre homens e mulheres.' },
+  { c: 'Esporte', d: 1, q: 'Quantos jogos de Copa do Mundo Cafu disputou?', a: 20 },
+  { c: 'Esporte', d: 1, q: 'Quantos pênaltis o Brasil converteu na decisão da final de 1994?', a: 3 },
+  { c: 'Esporte', d: 1, q: 'Quantos jogos tem uma Copa do Mundo com 32 seleções?', a: 64 },
+  { c: 'Esporte', d: 1, q: 'Quantos jogos tem a Copa do Mundo de 2026, com 48 seleções?', a: 104 },
+  { c: 'Esporte', d: 1, q: 'Quantos jogos tem uma edição do Brasileirão Série A com 20 times?', a: 380 },
+  { c: 'Esporte', d: 1, q: 'Quantas vitórias Ayrton Senna teve na Fórmula 1?', a: 41 },
+  { c: 'Esporte', d: 1, q: 'Quantas pole positions Ayrton Senna conquistou?', a: 65 },
+  { c: 'Esporte', d: 1, q: 'Quantos títulos mundiais de Fórmula 1 Michael Schumacher ganhou?', a: 7 },
+  { c: 'Esporte', d: 1, q: 'Quantos metros tem uma volta no autódromo de Interlagos?', a: 4309 },
+  { c: 'Esporte', d: 1, q: 'Quantas voltas tem o Grande Prêmio de São Paulo de Fórmula 1?', a: 71 },
+  { c: 'Esporte', d: 1, q: 'Quantas voltas tem o Grande Prêmio de Mônaco de Fórmula 1?', a: 78 },
+  { c: 'Esporte', d: 1, q: 'Em centésimos de segundo, qual é o recorde mundial dos 100 metros de Usain Bolt?', a: 958, n: '9,58 segundos, em 2009.' },
+  { c: 'Esporte', d: 1, q: 'Quantas medalhas olímpicas Michael Phelps ganhou?', a: 28 },
+  { c: 'Esporte', d: 1, q: 'Quantas medalhas de ouro olímpicas Michael Phelps ganhou?', a: 23 },
+  { c: 'Esporte', d: 1, q: 'Quantos títulos de Grand Slam em simples Serena Williams ganhou?', a: 23 },
+  { c: 'Esporte', d: 1, q: 'Quantas pessoas vão no barco da prova de remo "oito com timoneiro"?', a: 9 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de altura tem um gol de futebol oficial?', a: 244 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de largura tem um gol de futebol oficial?', a: 732 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros tem o raio do círculo central de um campo de futebol?', a: 915 },
+  { c: 'Esporte', d: 1, q: 'A quantos centímetros do chão fica o aro de uma cesta de basquete?', a: 305 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de altura tem a rede de vôlei masculina?', a: 243 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de altura tem a rede de vôlei feminina?', a: 224 },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de comprimento tem uma quadra de tênis?', a: 2377 },
+  { c: 'Esporte', d: 1, q: 'Quantos jogadores de cada time ficam em campo no rúgbi de 15?', a: 15 },
+  { c: 'Esporte', d: 1, q: 'Quantos jogadores defendem em campo no beisebol?', a: 9 },
+  { c: 'Esporte', d: 1, q: 'Quantos pontos vale um touchdown no futebol americano?', a: 6 },
+  { c: 'Esporte', d: 1, q: 'Qual é a pontuação máxima numa partida de boliche?', a: 300 },
+  { c: 'Esporte', d: 1, q: 'Qual é a maior pontuação possível com três dardos?', a: 180 },
+  { c: 'Esporte', d: 1, q: 'Quantos pontos vale a bola preta no snooker?', a: 7 },
+  { c: 'Esporte', d: 1, q: 'Qual é o maior número de pontos possível numa única tacada sequencial no snooker?', a: 147 },
+  { c: 'Esporte', d: 1, q: 'Quantos gramas pesa o martelo do arremesso de martelo masculino?', a: 7260 },
+  { c: 'Esporte', d: 1, q: 'Quantos gramas pesa a taça da Copa do Mundo?', a: 6175, n: 'É feita de ouro 18 quilates.' },
+  { c: 'Esporte', d: 1, q: 'Quantos centímetros de altura tem a taça da Copa do Mundo, arredondando?', a: 37 },
+  { c: 'Esporte', d: 1, q: 'Quantos quilômetros tem uma prova completa de Ironman, arredondando?', a: 226, n: 'São 3,8 km de natação, 180 km de bicicleta e 42 km de corrida.' },
+  { c: 'Esporte', d: 1, q: 'Quantos metros de natação tem uma prova completa de Ironman?', a: 3860 },
+
+  { c: 'Mundo e história', d: 1, q: 'Quantos quilômetros tem a Muralha da China, somando todos os trechos?', a: 21196, n: 'Medição oficial chinesa de 2012.' },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de altura tem o Burj Khalifa, em Dubai?', a: 828 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros tem o Empire State Building até o telhado, sem a antena?', a: 381 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos países tem a África?', a: 54 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos países tem a América do Sul?', a: 12 },
+  { c: 'Mundo e história', d: 1, q: 'Em quantos países o português é língua oficial?', a: 9, n: 'Brasil, Portugal, Angola, Moçambique, Cabo Verde, Guiné-Bissau, São Tomé e Príncipe, Timor-Leste e Guiné Equatorial.' },
+  { c: 'Mundo e história', d: 1, q: 'Com quantos países a China faz fronteira?', a: 14 },
+  { c: 'Mundo e história', d: 1, q: 'Com quantos países a Alemanha faz fronteira?', a: 9 },
+  { c: 'Mundo e história', d: 1, q: 'Quantas estrelas tem a bandeira da União Europeia?', a: 12 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos estados tem a Austrália?', a: 6 },
+  { c: 'Mundo e história', d: 1, q: 'Quantas províncias tem a Argentina, sem contar a capital?', a: 23 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos cantões tem a Suíça?', a: 26 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de altitude tem o Aconcágua, a montanha mais alta das Américas?', a: 6961 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de altitude tem o Kilimanjaro?', a: 5895 },
+  { c: 'Mundo e história', d: 1, e: 1, q: 'Quantos quilômetros tem o Canal do Panamá?', a: 82 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos quilômetros tem o túnel do Canal da Mancha, entre França e Inglaterra?', a: 50 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos milhões de quilômetros separam a Terra do Sol, arredondando?', a: 150 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de altura tinha originalmente a Grande Pirâmide de Gizé?', a: 146 },
+  { c: 'Mundo e história', d: 1, e: 1, q: 'Quantos blocos de pedra foram usados na Grande Pirâmide de Gizé?', a: 2300000 },
+  { c: 'Mundo e história', d: 1, q: 'Quantas janelas tem o Palácio de Versalhes?', a: 2153 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos cômodos tem o Palácio de Buckingham?', a: 775 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos banheiros tem o Palácio de Buckingham?', a: 78 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos cômodos tem a Casa Branca?', a: 132 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos banheiros tem a Casa Branca?', a: 35 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos degraus é preciso subir para chegar à coroa da Estátua da Liberdade?', a: 354 },
+  { c: 'Mundo e história', d: 1, q: 'Quantas pontas tem a coroa da Estátua da Liberdade?', a: 7 },
+  { c: 'Mundo e história', d: 1, q: 'Quantas janelas tem a coroa da Estátua da Liberdade?', a: 25 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros tem a Estátua da Liberdade, da base até a tocha, sem o pedestal?', a: 46 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de altura tem cada rosto esculpido no Monte Rushmore?', a: 18 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos degraus tem a Torre Eiffel, do chão até o topo?', a: 1665, n: 'O público só pode subir a pé até o segundo andar, com 674 degraus.' },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de profundidade tem a Fossa das Marianas, arredondando para o milhar?', a: 11000 },
+  { c: 'Mundo e história', d: 1, e: 1, q: 'Quantos lagos tem a Finlândia?', a: 187888, n: 'O país é chamado de terra dos mil lagos, mas são muito mais.' },
+  { c: 'Mundo e história', d: 1, e: 1, q: 'Quantos minutos durou a guerra mais curta da história, entre Reino Unido e Zanzibar?', a: 38, n: 'Aconteceu em 1896.' },
+  { c: 'Mundo e história', d: 1, q: 'Quantos dias durou a Guerra dos Seis Dias?', a: 6 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos anos durou a Guerra dos Trinta Anos?', a: 30 },
+  { c: 'Mundo e história', d: 1, q: 'Por quantos anos a rainha Elizabeth II reinou?', a: 70 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos dias durou a missão Apollo 11, da decolagem ao pouso no mar?', a: 8 },
+  { c: 'Mundo e história', d: 1, e: 1, q: 'Quantas pessoas estavam a bordo do Titanic?', a: 2224 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos botes salva-vidas tinha o Titanic?', a: 20 },
+  { c: 'Mundo e história', d: 1, q: 'Quantos metros de comprimento tinha o Titanic?', a: 269 },
+  { c: 'Mundo e história', d: 1, q: 'Em que ano a Coca-Cola foi criada?', a: 1886 },
+  { c: 'Mundo e história', d: 1, q: 'Em que ano Graham Bell patenteou o telefone?', a: 1876 },
+  { c: 'Mundo e história', d: 1, q: 'Em que ano foi enviado o primeiro e-mail?', a: 1971 },
+  { c: 'Mundo e história', d: 1, q: 'Em que ano foi publicado o primeiro livro de Harry Potter?', a: 1997 },
+  { c: 'Mundo e história', d: 1, q: 'Em que ano foi disputada a primeira Copa do Mundo feminina?', a: 1991 },
+
+  { c: 'Ciência', d: 1, e: 1, q: 'Qual é a temperatura da superfície do Sol, em graus Celsius?', a: 5500 },
+  { c: 'Ciência', d: 1, e: 1, q: 'Quantas Terras caberiam dentro do Sol?', a: 1300000 },
+  { c: 'Ciência', d: 1, q: 'Quantos anos-luz separam a Terra da estrela mais próxima depois do Sol, arredondando?', a: 4, n: 'Próxima Centauri, a 4,2 anos-luz.' },
+  { c: 'Ciência', d: 1, q: 'Quantas horas dura um dia em Júpiter, arredondando?', a: 10 },
+  { c: 'Ciência', d: 1, q: 'Quantos dias terrestres dura um ano em Marte?', a: 687 },
+  { c: 'Ciência', d: 1, q: 'Quantos dias terrestres dura um ano em Mercúrio?', a: 88 },
+  { c: 'Ciência', d: 1, q: 'Quantos graus abaixo de zero fica o zero absoluto, em Celsius, sem as casas decimais?', a: 273 },
+  { c: 'Ciência', d: 1, q: 'Qual é a velocidade do som no ar, em metros por segundo?', a: 343 },
+  { c: 'Ciência', d: 1, q: 'A quantos graus Celsius o ferro derrete?', a: 1538 },
+  { c: 'Ciência', d: 1, q: 'A quantos graus Celsius o álcool comum ferve, arredondando?', a: 78 },
+  { c: 'Ciência', d: 1, q: 'A quantos km/h a Terra gira na linha do Equador, arredondando para a dezena?', a: 1670 },
+  { c: 'Ciência', d: 1, e: 1, q: 'A quantos km/h a Terra viaja em volta do Sol?', a: 107000 },
+  { c: 'Ciência', d: 1, q: 'A quantos quilômetros de altitude começa oficialmente o espaço?', a: 100, n: 'É a linha de Kármán.' },
+  { c: 'Ciência', d: 1, e: 1, q: 'A quantos quilômetros de altitude fica a Estação Espacial Internacional?', a: 400 },
+  { c: 'Ciência', d: 1, e: 1, q: 'Quantas voltas na Terra a Estação Espacial Internacional dá por dia?', a: 16 },
+  { c: 'Ciência', d: 1, q: 'Quantas pessoas já pisaram na Lua?', a: 12 },
+  { c: 'Ciência', d: 1, q: 'Quantos minutos durou o voo de Yuri Gagarin, o primeiro ser humano no espaço?', a: 108 },
+  { c: 'Ciência', d: 1, q: 'Quantos milhões de anos tem a Terra?', a: 4540 },
+  { c: 'Ciência', d: 1, q: 'Quantos bilhões de anos tem o Universo, arredondando?', a: 14, n: 'A estimativa é de 13,8 bilhões de anos.' },
+  { c: 'Ciência', d: 1, q: 'Qual é o número atômico do urânio?', a: 92 },
+  { c: 'Ciência', d: 1, q: 'Quantos átomos tem uma molécula de glicose?', a: 24, n: 'C6H12O6: 6 de carbono, 12 de hidrogênio e 6 de oxigênio.' },
+
+  { c: 'Cultura', d: 1, q: 'Quantas teclas pretas tem um piano comum?', a: 36 },
+  { c: 'Cultura', d: 1, q: 'Quantas cordas tem uma harpa de concerto?', a: 47 },
+  { c: 'Cultura', d: 1, q: 'Quantas cordas tem uma viola caipira?', a: 10, n: 'São cinco pares.' },
+  { c: 'Cultura', d: 1, q: 'Contando teclas brancas e pretas, quantas notas tem uma oitava no piano?', a: 12 },
+  { c: 'Cultura', d: 1, q: 'Quantos episódios tem a série Friends?', a: 236 },
+  { c: 'Cultura', d: 1, q: 'Quantas temporadas tem Game of Thrones?', a: 8 },
+  { c: 'Cultura', d: 1, q: 'Quantos episódios tem Breaking Bad?', a: 62 },
+  { c: 'Cultura', d: 1, q: 'Quantos minutos dura o filme Titanic, de 1997?', a: 194 },
+  { c: 'Cultura', d: 1, q: 'Quantos Oscars o filme Titanic ganhou?', a: 11 },
+  { c: 'Cultura', d: 1, q: 'Quantas músicas tem o álbum Thriller, de Michael Jackson?', a: 9 },
+  { c: 'Cultura', d: 1, q: 'Quantos integrantes tem o grupo BTS?', a: 7 },
+  { c: 'Cultura', d: 1, q: 'Quantos centímetros de altura tem o quadro da Mona Lisa?', a: 77 },
+  { c: 'Cultura', d: 1, q: 'Quantos anos Michelangelo levou para pintar o teto da Capela Sistina?', a: 4 },
+  { c: 'Cultura', d: 1, q: 'Com quantos anos Mozart compôs suas primeiras músicas?', a: 5 },
+  { c: 'Cultura', d: 1, q: 'Quantas casas tem o tabuleiro de Scrabble?', a: 225 },
+  { c: 'Cultura', d: 1, q: 'Quantas peças de letra vêm num jogo de Scrabble?', a: 100 },
+  { c: 'Cultura', d: 1, q: 'Quantas cartas tem um baralho de tarô?', a: 78 },
+  { c: 'Cultura', d: 1, q: 'Quantos versos tem um soneto?', a: 14 },
+  { c: 'Cultura', d: 1, q: 'Quantos versos tem Os Lusíadas, de Camões?', a: 8816 },
+  { c: 'Cultura', d: 1, q: 'Em quantos cantos se divide Os Lusíadas?', a: 10 },
+  { c: 'Cultura', d: 1, q: 'Quantas letras tem o alfabeto russo?', a: 33 },
+  { c: 'Cultura', d: 1, q: 'Quantas letras tem o alfabeto grego?', a: 24 },
+  { c: 'Cultura', d: 1, q: 'Quantos caracteres básicos tem o hiragana japonês?', a: 46 },
+  { c: 'Cultura', d: 1, q: 'Quantos livros tem a Bíblia católica?', a: 73, n: 'A Bíblia protestante tem 66.' },
+  { c: 'Cultura', d: 1, q: 'Quantos salmos tem o Livro dos Salmos?', a: 150 },
+
+  { c: 'Jogos e números', d: 1, q: 'Quantas peças tem um jogo de damas?', a: 24 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos pontos de cruzamento tem um tabuleiro de Go?', a: 361, n: '19 linhas por 19 linhas.' },
+  { c: 'Jogos e números', d: 1, q: 'Quantas cartas se usa num baralho de truco?', a: 40 },
+  { c: 'Jogos e números', d: 1, q: 'Quantas pecinhas visíveis tem um cubo mágico 3x3?', a: 26 },
+  { c: 'Jogos e números', d: 1, q: 'Contando quadrados de todos os tamanhos, quantos quadrados existem num tabuleiro de xadrez?', a: 204 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos movimentos, no mínimo, resolvem uma Torre de Hanói com 10 discos?', a: 1023 },
+  { c: 'Jogos e números', d: 1, q: 'Quantas combinações diferentes existem na Mega-Sena com 6 números?', a: 50063860 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos números são sorteados na Lotofácil?', a: 15 },
+  { c: 'Jogos e números', d: 1, q: 'Quanto é 37 vezes 43?', a: 1591 },
+  { c: 'Jogos e números', d: 1, q: 'Quanto é 999 vezes 999?', a: 998001 },
+  { c: 'Jogos e números', d: 1, q: 'Quanto é 2 elevado a 20?', a: 1048576 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos segundos tem um ano de 365 dias?', a: 31536000 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos minutos tem uma semana?', a: 10080 },
+  { c: 'Jogos e números', d: 1, q: 'Quantas diagonais tem um decágono?', a: 35 },
+  { c: 'Jogos e números', d: 1, q: 'De 1 a 1000, quantos números têm pelo menos um algarismo 7?', a: 271 },
+  { c: 'Jogos e números', d: 1, q: 'Escrevendo os números de 1 a 100, quantas vezes aparece o algarismo 1?', a: 21 },
+  { c: 'Jogos e números', d: 1, q: 'Quanto dá a soma de todos os números de 1 a 100?', a: 5050 },
+  { c: 'Jogos e números', d: 1, q: 'Quantos zeros tem um googol?', a: 100 },
 ];
 
 /* ================= vacas ================= */
@@ -819,11 +1136,19 @@ const DIFS = {
   medio:   { qtd: 0.55, ano: 30, nome: 'Vacas', dica: 'médio' },
   dificil: { qtd: 0.28, ano: 12, nome: 'Vacas velhas', dica: 'difícil' },
 };
-const DEFAULT_PREFS = { som: true, limite: 5, dificuldade: 'medio', nBots: 3, seuNome: '', amigos: [{ nome: '', pelagem: 0 }, { nome: '', pelagem: 1 }, { nome: '', pelagem: 2 }] };
+const DEFAULT_PREFS = { som: true, limite: 5, dificuldade: 'medio', nBots: 3, seuNome: '', vistas: [], amigos: [{ nome: '', pelagem: 0 }, { nome: '', pelagem: 1 }, { nome: '', pelagem: 2 }] };
+const LIMITE_MIN = 1, LIMITE_MAX = 99;
+function limiteValido(v) {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return DEFAULT_PREFS.limite;
+  return Math.min(LIMITE_MAX, Math.max(LIMITE_MIN, n));
+}
 
 let S = novoEstado();
 function novoEstado(prefs) {
   const p = Object.assign({}, DEFAULT_PREFS, prefs || {});
+  p.vistas = Array.isArray(p.vistas) ? p.vistas.slice() : [];
+  p.amigos = p.amigos.map((a) => Object.assign({}, a));
   return {
     tela: 'inicio', modo: 'amigos',
     prefs: p,
@@ -839,6 +1164,8 @@ function carregarPrefs() {
     const p = JSON.parse(raw);
     if (!p || typeof p !== 'object') return null;
     if (!Array.isArray(p.amigos) || p.amigos.length < 2) delete p.amigos;
+    if (!Array.isArray(p.vistas)) delete p.vistas;
+    p.limite = limiteValido(p.limite);
     return p;
   } catch (e) { return null; }
 }
@@ -1000,23 +1327,79 @@ function novoJogo() {
   S.limite = S.prefs.limite;
   S.dificuldade = S.prefs.dificuldade;
   S.jogadores.forEach((j) => { j.tosses = 0; });
-  S.baralho = embaralhar(PERGUNTAS.map((_, i) => i));
+  S.baralho = montarBaralho();
   S.pos = 0;
   S.nRodada = 0;
   manterTelaLigada();
   iniciarRodada(S.modo === 'solo' ? 0 : Math.floor(Math.random() * S.jogadores.length));
 }
 
-function estimativa(q, dif) {
+/* ---- baralho: perguntas nunca vistas primeiro, guardadas entre partidas ---- */
+function chavePergunta(q) {
+  let h = 5381;
+  for (let i = 0; i < q.q.length; i++) h = ((h * 33) ^ q.q.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+const CHAVES = PERGUNTAS.map(chavePergunta);
+
+function montarBaralho() {
+  const vistas = new Set(Array.isArray(S.prefs.vistas) ? S.prefs.vistas : []);
+  let novas = PERGUNTAS.map((_, i) => i).filter((i) => !vistas.has(CHAVES[i]));
+  if (!novas.length) {
+    // todas já apareceram: recomeça a contagem
+    S.prefs.vistas = [];
+    salvarPrefs();
+    return embaralhar(PERGUNTAS.map((_, i) => i));
+  }
+  const velhas = PERGUNTAS.map((_, i) => i).filter((i) => vistas.has(CHAVES[i]));
+  return embaralhar(novas).concat(embaralhar(velhas));
+}
+
+function marcarVista(qi) {
+  if (!Array.isArray(S.prefs.vistas)) S.prefs.vistas = [];
+  const k = CHAVES[qi];
+  if (!S.prefs.vistas.includes(k)) { S.prefs.vistas.push(k); salvarPrefs(); }
+}
+
+function proximaPergunta() {
+  if (S.pos >= S.baralho.length) { S.baralho = montarBaralho(); S.pos = 0; }
+  const qi = S.baralho[S.pos++];
+  marcarVista(qi);
+  return qi;
+}
+
+// perguntas difíceis deixam as vacas do computador mais perdidas também
+function incerteza(q, dif) {
   const d = DIFS[dif] || DIFS.medio;
+  const m = q.d ? 1.6 : 1;
+  return { qtd: d.qtd * m, ano: d.ano * m };
+}
+
+function estimativa(q, dif) {
+  const d = incerteza(q, dif);
   if (ehAno(q)) return q.a + gauss() * d.ano;
   if (q.a <= 0) return Math.abs(gauss()) * 1.5;
   return q.a * Math.exp(d.qtd * gauss());
 }
 
+function podePular() {
+  const r = R();
+  return !!r && S.tela === 'turno' && r.lances.length === 0 && !S.jogadores[r.vez].bot;
+}
+
+function pularPergunta() {
+  if (!podePular()) return;
+  const r = R();
+  r.qi = proximaPergunta();
+  r.est = S.jogadores.map((j) => (j.bot ? estimativa(Q(), S.dificuldade) : null));
+  S.digitado = '';
+  Som.tecla();
+  render();
+  toast('Pergunta trocada');
+}
+
 function iniciarRodada(quem) {
-  if (S.pos >= S.baralho.length) { S.baralho = embaralhar(PERGUNTAS.map((_, i) => i)); S.pos = 0; }
-  const qi = S.baralho[S.pos++];
+  const qi = proximaPergunta();
   S.nRodada++;
   const q = PERGUNTAS[qi];
   S.rodada = {
@@ -1097,7 +1480,7 @@ function bonito(v, acima) {
 function decisaoVaca(i) {
   const r = R();
   const q = Q();
-  const d = DIFS[S.dificuldade] || DIFS.medio;
+  const d = incerteza(q, S.dificuldade);
   const est = r.est[i];
   const ano = ehAno(q);
   // chance (na cabeça da vaca) de a resposta ser pelo menos b
@@ -1140,7 +1523,6 @@ function seg(acao, valor, atual, rotulo, sub) {
 function renderConfig() {
   const p = S.prefs;
   const el = $('#tela-config');
-  const limites = [3, 5, 7].map((n) => seg('limite', n, p.limite, n)).join('');
   let corpo;
   if (S.modo === 'amigos') {
     const linhas = p.amigos.map((a, i) => `
@@ -1175,9 +1557,13 @@ function renderConfig() {
     </div>
     ${corpo}
     <div class="bloco">
-      <span class="rotulo">Tosses para perder</span>
-      <div class="seg">${limites}</div>
-      <small>A primeira vaca a tossir essa quantidade de vezes perde o jogo.</small>
+      <label for="limite-tosses">Tosses para perder</label>
+      <div class="passo">
+        <button data-acao="limite-menos" aria-label="Uma tosse a menos">−</button>
+        <input class="campo" id="limite-tosses" type="number" inputmode="numeric" min="${LIMITE_MIN}" max="${LIMITE_MAX}" step="1" value="${p.limite}">
+        <button data-acao="limite-mais" aria-label="Uma tosse a mais">+</button>
+      </div>
+      <small>Escolha de ${LIMITE_MIN} a ${LIMITE_MAX}. A primeira vaca a tossir essa quantidade de vezes perde o jogo.</small>
     </div>
     <div class="config-acoes">
       <button class="btn btn-verde" data-acao="comecar">Começar o leilão</button>
@@ -1186,9 +1572,12 @@ function renderConfig() {
 }
 
 function pips(j) {
+  const rotulo = `${j.tosses} de ${S.limite} tosses`;
+  // acima de 10 tosses as bolinhas não cabem: mostra em número
+  if (S.limite > 10) return `<span class="pips-num${j.tosses ? ' on' : ''}" aria-label="${rotulo}">${j.tosses}/${S.limite}</span>`;
   let s = '';
   for (let k = 0; k < S.limite; k++) s += `<i class="${k < j.tosses ? 'on' : ''}"></i>`;
-  return `<span class="pips" aria-label="${j.tosses} de ${S.limite} tosses">${s}</span>`;
+  return `<span class="pips" aria-label="${rotulo}">${s}</span>`;
 }
 
 function textoVisor() {
@@ -1224,7 +1613,12 @@ function renderTurno(op) {
     </div>
     <ul class="placar" aria-label="Placar">${placar}</ul>
     <article class="pergunta">
-      <div class="eyebrow"><span>${esc(q.c)}</span>${r.dobro ? '<span class="leiteira">Rodada leiteira · 2 tosses</span>' : ''}</div>
+      <div class="eyebrow">
+        <span>${esc(q.c)}</span>
+        ${r.dobro ? '<span class="leiteira">Rodada leiteira · 2 tosses</span>' : ''}
+        ${q.e ? '<span class="aprox" title="Resposta aproximada">≈ Aproximada</span>' : ''}
+        ${podePular() ? '<button class="pular" data-acao="pular">Pular ›</button>' : ''}
+      </div>
       <h2>${esc(q.q)}</h2>
     </article>
     <div class="tabuleta${op.batida ? ' batida' : ''}" aria-live="polite">
@@ -1280,7 +1674,7 @@ function renderRevelacao() {
     <p class="mini-q">${esc(q.q)}</p>
     <div class="duelo">
       <div class="caixa lc"><span class="rotulo">Lance</span><span class="num">${fmt(rv.lance)}</span></div>
-      <div class="caixa rs"><span class="rotulo">Resposta</span><span class="num" id="num-resposta">${rv.animado ? fmt(rv.resposta) : '?'}</span></div>
+      <div class="caixa rs"><span class="rotulo">${q.e ? 'Resposta aprox.' : 'Resposta'}</span><span class="num" id="num-resposta">${rv.animado ? fmt(rv.resposta) : '?'}</span></div>
     </div>
     <div class="veredito${rv.animado ? ' mostrar' : ''}" id="veredito">
       ${av(per, 'perdedora')}
@@ -1365,8 +1759,14 @@ const ACOES = {
   'tirar'(b) { const a = S.prefs.amigos; if (a.length <= 2) return; a.splice(+b.dataset.i, 1); salvarPrefs(); renderConfig(); pintarIconesSom(); },
   'nbots'(b) { S.prefs.nBots = +b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
   'dif'(b) { S.prefs.dificuldade = b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
-  'limite'(b) { S.prefs.limite = +b.dataset.v; salvarPrefs(); renderConfig(); pintarIconesSom(); },
-  'comecar'() { montarJogadores(); novoJogo(); window.scrollTo(0, 0); },
+  'limite-menos'() { mudarLimite(-1); },
+  'limite-mais'() { mudarLimite(1); },
+  'comecar'() {
+    const inp = $('#limite-tosses');
+    if (inp) { S.prefs.limite = limiteValido(inp.value); salvarPrefs(); }
+    montarJogadores(); novoJogo(); window.scrollTo(0, 0);
+  },
+  'pular'() { pularPergunta(); },
   'tecla'(b) {
     const r = R(); if (!r || S.jogadores[r.vez].bot) return;
     const v = b.dataset.v;
@@ -1420,10 +1820,31 @@ $('#regras').addEventListener('click', (ev) => { if (ev.target.id === 'regras') 
 document.getElementById('app').addEventListener('input', (ev) => {
   const t = ev.target;
   if (t.id === 'seu-nome') { S.prefs.seuNome = t.value; salvarPrefs(); }
+  else if (t.id === 'limite-tosses') {
+    // enquanto digita, só guarda números válidos; o campo é corrigido ao sair dele
+    const n = Number(t.value);
+    if (t.value !== '' && Number.isInteger(n) && n >= LIMITE_MIN && n <= LIMITE_MAX) { S.prefs.limite = n; salvarPrefs(); }
+  }
   else if (t.id && t.id.startsWith('nome-')) { const a = S.prefs.amigos[+t.dataset.i]; if (a) { a.nome = t.value; salvarPrefs(); } }
 });
+// ao sair do campo de tosses, corrige valores vazios ou fora do intervalo
+document.getElementById('app').addEventListener('change', (ev) => {
+  if (ev.target.id !== 'limite-tosses') return;
+  S.prefs.limite = limiteValido(ev.target.value);
+  ev.target.value = S.prefs.limite;
+  salvarPrefs();
+});
+function mudarLimite(delta) {
+  const inp = $('#limite-tosses');
+  const atual = limiteValido(inp ? inp.value : S.prefs.limite);
+  S.prefs.limite = limiteValido(atual + delta);
+  if (inp) inp.value = S.prefs.limite;
+  salvarPrefs();
+  Som.tecla();
+}
 document.getElementById('app').addEventListener('keydown', (ev) => {
   const t = ev.target;
+  if (ev.key === 'Enter' && t.id === 'limite-tosses') { ev.preventDefault(); t.blur(); return; }
   if (ev.key === 'Enter' && t.id && t.id.startsWith('nome-')) {
     ev.preventDefault();
     const prox = $('#nome-' + (+t.dataset.i + 1));
@@ -1490,7 +1911,7 @@ if (hot && typeof hot.ready === 'function') hot.ready(boot);
 else boot((hot && hot.data) || {});
 
 // usado pelos testes automáticos
-window.__vaca = { get S() { return S; }, PERGUNTAS, decisaoVaca, darLance, duvidar };
+window.__vaca = { get S() { return S; }, PERGUNTAS, decisaoVaca, darLance, duvidar, render, pularPergunta, montarBaralho, proximaPergunta, estimativa, chave: chavePergunta };
 })();
 </script>
 

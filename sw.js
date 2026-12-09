@@ -1,5 +1,5 @@
 // Guarda o jogo no celular para funcionar sem internet.
-const CACHE = 'vaca-tussa-v1';
+const CACHE = 'vaca-tussa-v2';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
